@@ -1,5 +1,5 @@
 {
-  "criterion": "Highest mean five-fold macro F1 within the original training data only",
+  "criterion": "Highest mean five-fold macro F1 within the FR_NFR training data only",
   "tie_rule": "First model in the recorded classifier order if means are exactly equal",
   "selected_model": "linear_svm",
   "cross_validation": {

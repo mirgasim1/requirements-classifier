@@ -1,7 +1,7 @@
 {
   "status": "passed",
   "input_hashes_match": true,
-  "original_input_copies_match_main_project": true,
+  "fr_nfr_input_copies_match_main_project": true,
   "raw_text_and_labels_preserved": true,
   "all_source_rows_accounted_for": true,
   "prepared_records": 253,
@@ -9,8 +9,8 @@
     "NFR": 147,
     "FR": 106
   },
-  "normalized_overlap_with_original": 0,
-  "original_split_preserved": true,
+  "normalized_overlap_with_fr_nfr": 0,
+  "fr_nfr_split_preserved": true,
   "training_only_model_selection_checked": true,
   "saved_predictions_recomputed": 4323,
   "metric_groups_independently_recomputed": 12,

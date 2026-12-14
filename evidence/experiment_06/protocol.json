@@ -1,0 +1,38 @@
+{
+  "experiment": "Repeated FR_NFR cross-validation for two fixed SVM configurations",
+  "purpose": "Check whether the existing tuned SVM improves macro F1 and NFR recall consistently when the validation folds are changed within the original cleaned training pool.",
+  "fold_seeds": [
+    42,
+    17,
+    29,
+    53,
+    71
+  ],
+  "folds": 5,
+  "configs": {
+    "baseline_svm": "baseline_word_unigrams",
+    "tuned_svm": "word_pairs_balanced"
+  },
+  "classifier_random_state": 42,
+  "seed_rationale": "Seed 42 repeats the archived Experiment 3 folds. Four additional seeds were chosen before fitting. Only the fold shuffle is varied.",
+  "sample": "The 4,748 FR_NFR training rows and their recorded order. The original 1,188-row FR_NFR test and both external evaluation sets are excluded from fitting, fold generation and model selection.",
+  "primary_metrics": [
+    "macro_f1",
+    "nfr_recall"
+  ],
+  "aggregation": "Compute each metric per fold. Average the five fold values per seed and then report the mean and sample standard deviation of the five seed means, in percent. Compare tuned minus baseline within each shared fold and seed. The spread describes split sensitivity; repeated folds are not independent samples.",
+  "conditions": "Reuse existing feature settings and model hyperparameters. Fit the full pipeline within each fold. No parameter search, selection of seeds by results, or application model replacement.",
+  "secondary_test": "Exact two-sided McNemar comparison of accuracy on the existing paired FR_NFR test predictions from Experiment 3. This is exploratory since the held-out results were previously inspected; it does not test macro F1, NFR recall or external generalisation. The test assumes independent requirement pairs.",
+  "source_paths": {
+    "prepared": "evidence/prepared/FR_NFR_prepared.csv",
+    "preparation_summary": "evidence/prepared/preparation_summary.json",
+    "membership": "evidence/experiment_01/split_membership.csv",
+    "previous_protocol": "evidence/experiment_03/protocol.json",
+    "previous_selection": "evidence/experiment_03/results/model_selection.json",
+    "original_folds": "evidence/experiment_02/results/cv_fold_membership.csv",
+    "original_cv_predictions": "evidence/experiment_03/results/cv_predictions.csv",
+    "paired_test_predictions": "evidence/experiment_03/results/predictions.csv"
+  },
+  "archived_fold_seed": 42,
+  "recorded_at_utc": "2026-12-03T23:44:56.678575+00:00"
+}

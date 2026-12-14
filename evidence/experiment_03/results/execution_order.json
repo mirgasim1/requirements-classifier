@@ -48,7 +48,7 @@
     "completed_at_utc": "2026-10-22T12:19:02.807150+00:00"
   },
   {
-    "stage": "Test predictions recorded: original_app_svm",
+    "stage": "Test predictions recorded: baseline_svm",
     "completed_at_utc": "2026-10-22T12:19:03.065070+00:00"
   },
   {

@@ -8,7 +8,7 @@
   "per_project_metric_rows_checked": 170,
   "heldout_project_ids_disjoint_from_additional_training": true,
   "retained_source_text_and_labels_unchanged": true,
-  "previous_original_and_secreq_results_reproduced": true,
+  "previous_fr_nfr_and_secreq_results_reproduced": true,
   "fresh_encoder_alignment_records": 12,
   "maximum_fresh_embedding_difference": 0.0,
   "encoder_weights_pinned_and_unchanged": true,

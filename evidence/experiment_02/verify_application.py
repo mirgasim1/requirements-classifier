@@ -1,5 +1,7 @@
 """Check the eight application requirements in Section 2.1 through local HTTP."""
 
+import argparse
+from datetime import date
 import hashlib
 import html
 import importlib.util
@@ -33,11 +35,15 @@ class FormParser(HTMLParser):
 
 
 def main():
-    model_path = PROJECT / "classifier.joblib"
-    model_hash_before = hashlib.sha256(model_path.read_bytes()).hexdigest()
-    spec = importlib.util.spec_from_file_location("application_check_75", PROJECT / "app.py")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="Save a new JSON verification report.")
+    args = parser.parse_args()
+
+    spec = importlib.util.spec_from_file_location("application_checks", PROJECT / "app.py")
     app = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(app)
+    model_path = app.MODEL_PATH
+    model_hash_before = hashlib.sha256(model_path.read_bytes()).hexdigest()
     fitted = app.MODEL
     vectorizer = next(step for step in fitted.named_steps.values() if hasattr(step, "vocabulary_"))
     classifier = list(fitted.named_steps.values())[-1]
@@ -145,18 +151,21 @@ def main():
     assert hashlib.sha256(model_path.read_bytes()).hexdigest() == model_hash_before
     assert {row["requirement"] for row in checks} == {"FR1", "FR2", "FR3", "FR4", "FR5", "FR6", "NFR1", "NFR2"}
     result = {
-        "date": "2026-10-22", "status": "passed", "requirements_checked": 8,
-        "requirement_source": "50% report, Section 2.1, printed page 16",
+        "date": date.today().isoformat(),
+        "status": "passed",
+        "requirements_checked": len(checks),
+        "requirement_source": "Thesis, Section 2.1",
         "checks": sorted(checks, key=lambda row: row["requirement"]), "prediction_observations": observations,
         "additional_checks": ["Submitted HTML is escaped before display", "Unknown GET route returns 404", "Model file hash is unchanged"],
+        "model_path": model_path.relative_to(PROJECT).as_posix(),
         "model_sha256": model_hash_before,
         "limitations": "Local HTTP and HTML checks. No concurrent-use, browser automation, usability study or classification-accuracy claim is made here.",
     }
-    output = BASE / "application_checks"
-    output.mkdir(exist_ok=True)
-    if not (output / "verification.json").exists():
-        (output / "verification.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(result, indent=2))
+    report = json.dumps(result, indent=2)
+    if args.output is not None:
+        with args.output.open("x", encoding="utf-8") as file:
+            file.write(report + "\n")
+    print(report)
 
 
 if __name__ == "__main__":

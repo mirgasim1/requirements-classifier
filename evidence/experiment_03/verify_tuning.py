@@ -74,15 +74,15 @@ def main():
         assert np.isclose(mean, selection["cross_validation"][config["name"]]["mean_macro_f1"])
         cv_summary[config["name"]] = mean
     assert selected == max(cv_summary, key=cv_summary.get)
-    original = read_csv(recorded_path(PREVIOUS / "inputs/original_prepared.csv"))
-    original_by_id = {row["source_row"]: row for row in original}
-    membership = read_csv(recorded_path(PREVIOUS / "inputs/original_split_membership.csv"))
-    train = [original_by_id[row["source_row"]] for row in membership if row["subset"] == "train"]
-    test = [original_by_id[row["source_row"]] for row in membership if row["subset"] == "test"]
+    fr_nfr = read_csv(recorded_path(PREVIOUS / "inputs/fr_nfr_prepared.csv"))
+    fr_nfr_by_id = {row["source_row"]: row for row in fr_nfr}
+    membership = read_csv(recorded_path(PREVIOUS / "inputs/fr_nfr_split_membership.csv"))
+    train = [fr_nfr_by_id[row["source_row"]] for row in membership if row["subset"] == "train"]
+    test = [fr_nfr_by_id[row["source_row"]] for row in membership if row["subset"] == "test"]
     external = read_csv(PREVIOUS / "results/SecReq_FR_NFR_prepared.csv")
-    datasets = {"original_test": test, "secreq_combined": external}
+    datasets = {"fr_nfr_test": test, "secreq_combined": external}
     models = {
-        "original_app_svm": joblib.load(PROJECT / "classifier.joblib"),
+        "baseline_svm": joblib.load(PROJECT / "classifier.joblib"),
         selected: joblib.load(output / "models/selected_candidate.joblib"),
     }
     predicted_rows = read_csv(output / "predictions.csv")
@@ -116,13 +116,13 @@ def main():
                         assert np.isclose(stats[label][key], expected[label][key])
                 metric_groups += 1
     for dataset in datasets:
-        old = [r for r in predicted_rows if r["model"] == "original_app_svm" and r["dataset"] == dataset]
+        old = [r for r in predicted_rows if r["model"] == "baseline_svm" and r["dataset"] == dataset]
         new = [r for r in predicted_rows if r["model"] == selected and r["dataset"] == dataset]
         assert len(old) == len(new)
         counts = Counter()
         for a, b in zip(old, new):
             assert (a["source_row"], a["workbook_row"]) == (b["source_row"], b["workbook_row"])
-            counts[f"original_{a['matches_reference']}_candidate_{b['matches_reference']}"] += 1
+            counts[f"baseline_{a['matches_reference']}_candidate_{b['matches_reference']}"] += 1
         paired_changes[dataset] = dict(counts)
     candidate = models[selected]
     config = result["selected_configuration"]
@@ -130,9 +130,9 @@ def main():
     assert candidate.named_steps["classifier"].class_weight == config["class_weight"]
     weights = compute_class_weight("balanced", classes=np.asarray(LABELS), y=[row["label"] for row in train]).tolist()
     old_baseline = read_json(PREVIOUS / "results/results.json")["models"]["linear_svm"]
-    for dataset in ["original_test", "secreq_combined", "secreq_CPN", "secreq_ePurse"]:
+    for dataset in ["fr_nfr_test", "secreq_combined", "secreq_CPN", "secreq_ePurse"]:
         for key in ["accuracy", "macro_precision", "macro_recall", "macro_f1"]:
-            assert np.isclose(result["models"]["original_app_svm"][dataset][key], old_baseline[dataset][key])
+            assert np.isclose(result["models"]["baseline_svm"][dataset][key], old_baseline[dataset][key])
     specification = importlib.util.spec_from_file_location("candidate_app_check", PROJECT / "app.py")
     app = importlib.util.module_from_spec(specification)
     specification.loader.exec_module(app)
@@ -179,7 +179,7 @@ def main():
     verification = {
         "status": "passed", "cv_predictions_checked": len(cv_rows), "saved_test_predictions_recomputed": predictions_recomputed,
         "metric_groups_recomputed": metric_groups, "recorded_files_checked": checked_files,
-        "original_and_external_data_unchanged": True, "app_model_replaced": False,
+        "fr_nfr_and_external_data_unchanged": True, "app_model_replaced": False,
         "training_only_selected_candidate": selected, "cv_means_recomputed": cv_summary,
         "balanced_training_class_weights_FR_NFR": weights, "paired_match_changes": paired_changes,
         "local_candidate_integration_checks": checks,

@@ -1,6 +1,6 @@
 {
   "experiment_date": "2026-10-22",
-  "experiment": "Original-data model comparison and SecReq external case study",
+  "experiment": "FR_NFR-data model comparison and SecReq external case study",
   "selected_model": "linear_svm",
   "versions": {
     "python": "3.12.10",
@@ -10,13 +10,13 @@
     "joblib": "1.6.0"
   },
   "training_records": 4748,
-  "original_test_records": 1188,
+  "fr_nfr_test_records": 1188,
   "external_test_records": 253,
   "training_counts": {
     "FR": 3119,
     "NFR": 1629
   },
-  "original_test_counts": {
+  "fr_nfr_test_counts": {
     "NFR": 408,
     "FR": 780
   },
@@ -84,7 +84,7 @@
       "force_alpha": true
     }
   },
-  "validation": "Five identical stratified folds within the original training data only; shuffle=True, random_state=42. Each pipeline refits TF-IDF inside each fold. Three fixed configurations, with no parameter search.",
+  "validation": "Five identical stratified folds within the FR_NFR training data only; shuffle=True, random_state=42. Each pipeline refits TF-IDF inside each fold. Three fixed configurations, with no parameter search.",
   "input_features": "Requirement text only; no IDs, labels, source names or subcategory columns.",
   "models": {
     "linear_svm": {
@@ -99,7 +99,7 @@
         "mean_macro_f1": 0.850181125638381,
         "std_macro_f1_population": 0.016203894167473067
       },
-      "original_test": {
+      "fr_nfr_test": {
         "accuracy": 0.8796296296296297,
         "macro_precision": 0.8760814880069134,
         "macro_recall": 0.8528092006033183,
@@ -224,7 +224,7 @@
         "mean_macro_f1": 0.8367385884419486,
         "std_macro_f1_population": 0.014551439254736988
       },
-      "original_test": {
+      "fr_nfr_test": {
         "accuracy": 0.8661616161616161,
         "macro_precision": 0.8699431373867259,
         "macro_recall": 0.828525641025641,
@@ -349,7 +349,7 @@
         "mean_macro_f1": 0.817023944531703,
         "std_macro_f1_population": 0.019023784315417975
       },
-      "original_test": {
+      "fr_nfr_test": {
         "accuracy": 0.8459595959595959,
         "macro_precision": 0.8626508130792097,
         "macro_recall": 0.7932692307692308,
@@ -465,7 +465,7 @@
   },
   "training_majority_label": "FR",
   "training_majority_baselines": {
-    "original_test": {
+    "fr_nfr_test": {
       "accuracy": 0.6565656565656566,
       "macro_precision": 0.3282828282828283,
       "macro_recall": 0.5,
@@ -557,13 +557,13 @@
       }
     },
     "selected_conflicting_groups": 17,
-    "remaining_normalized_matches_with_original": 0,
+    "remaining_normalized_matches_with_fr_nfr": 0,
     "near_match_candidates": 0,
     "source_sha256": "216e0debeada8cd3741ec3bf9c7cd23f6c68fa98087a1200fc772406bf2df3ec",
     "prepared_sha256": "2f2c3ae1a00fe3cc14dee71f8d75f5c8fb963570d5dcfafb0ac01475344f7ad8",
     "matching_rule": "NFKC normalization, casefold and Unicode word tokens. Used only for matching.",
     "duplicate_rule": "Conflicting FR/NFR groups are identified across the whole workbook. Within the selected projects, keep the first remaining same-label occurrence in workbook order.",
-    "near_match_rule": "Use shared word trigrams to find ten candidate original records per external statement. Check candidates with trigram Jaccard >= 0.30; flag sequence similarity >= 0.80 or trigram Jaccard >= 0.70. This is not an exhaustive semantic-overlap test.",
+    "near_match_rule": "Use shared word trigrams to find ten candidate FR_NFR records per external statement. Check candidates with trigram Jaccard >= 0.30; flag sequence similarity >= 0.80 or trigram Jaccard >= 0.70. This is not an exhaustive semantic-overlap test.",
     "input_text": "The Requirement cell only. Text and supplied Type labels of retained records are unchanged. IDs, source names and category fields are not classifier inputs.",
     "label_review": "No independent relabelling of the retained requirements. Disagreements measure differences from the published reference labels, not necessarily proven model mistakes.",
     "scope": "The CPN and ePurse sections only. These are two security-heavy specifications, not the whole merged dataset or a representative sample of all software domains."
@@ -575,17 +575,17 @@
   "confusion_matrix_orientation": "Rows are reference labels; columns are predicted labels",
   "input_sha256": {
     "dcai24_src_dataset.xlsx": "216e0debeada8cd3741ec3bf9c7cd23f6c68fa98087a1200fc772406bf2df3ec",
-    "original_prepared.csv": "5c1ee75cebf50fb2c2a659edb4dc1eb6e18379e68b7ff16f9cbaa67458f20aad",
-    "original_results.json": "74e061a3a44975e41ac1d0081550a7556640eb8f22a2ad3aedff1bfb48092cb4",
-    "original_saved_classifier.joblib": "0695ca262f5f5824810499e8537a789204d95ade6cd2ea9e9b6f3d801c3445ce",
-    "original_split_membership.csv": "45025653672573e6512ebb315438e0d081864bff0ca28732d26f6ebe45078af7",
-    "original_test_predictions.csv": "c67d1aaa24dd5be6e8d9c0c93b231ebe74fcd4231b2145bcdd4de1890e0f0b26"
+    "fr_nfr_prepared.csv": "5c1ee75cebf50fb2c2a659edb4dc1eb6e18379e68b7ff16f9cbaa67458f20aad",
+    "fr_nfr_results.json": "74e061a3a44975e41ac1d0081550a7556640eb8f22a2ad3aedff1bfb48092cb4",
+    "fr_nfr_saved_classifier.joblib": "0695ca262f5f5824810499e8537a789204d95ade6cd2ea9e9b6f3d801c3445ce",
+    "fr_nfr_split_membership.csv": "45025653672573e6512ebb315438e0d081864bff0ca28732d26f6ebe45078af7",
+    "fr_nfr_test_predictions.csv": "c67d1aaa24dd5be6e8d9c0c93b231ebe74fcd4231b2145bcdd4de1890e0f0b26"
   },
   "verification": {
-    "original_split_and_order_match": true,
-    "svm_matches_recorded_original_predictions": true,
+    "fr_nfr_split_and_order_match": true,
+    "svm_matches_recorded_fr_nfr_predictions": true,
     "saved_application_matches_refitted_svm": {
-      "original_test": true,
+      "fr_nfr_test": true,
       "secreq_combined": true
     }
   },
@@ -593,9 +593,9 @@
     "External evaluation covers the CPN and ePurse sections only, not the complete merged workbook or all software domains.",
     "These specifications contain many security requirements, and the supplied labels reflect the source authors' classification conventions.",
     "The supplied FR/NFR labels have not been independently reannotated. A disagreement is not automatically a proven classifier error.",
-    "Exact normalized overlap and a limited near-match screen were checked. Complete semantic or underlying project independence from the original mixed corpus is not established.",
+    "Exact normalized overlap and a limited near-match screen were checked. Complete semantic or underlying project independence from the FR_NFR mixed corpus is not established.",
     "Different wording, label conventions and category distributions can affect scores. This experiment does not isolate a causal domain-shift effect.",
-    "The original holdout was already inspected during the 50% stage. It is not a newly untouched test set.",
+    "The FR_NFR test results were already examined in Experiment 1. Later comparisons on this test subset are exploratory.",
     "The curated dataset version was released in 2025. Its underlying specifications are older; the release date is not the collection date.",
     "Three fixed model configurations are compared, not every possible model or tuning setting.",
     "No user study, measured time saving or concurrent-use evaluation is included in this experiment."

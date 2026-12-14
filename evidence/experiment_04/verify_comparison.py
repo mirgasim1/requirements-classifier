@@ -61,11 +61,11 @@ def main():
     assert digest(BASE / "protocol.json") == recorded["protocol_sha256"]
     assert all(digest(BASE / name) == expected for name, expected in protocol["input_sha256"].items())
     checked_files = check_files()
-    original = read_csv(recorded_path(PREVIOUS / "inputs/original_prepared.csv"))
-    original_by_id = {r["source_row"]: r for r in original}
-    membership = read_csv(recorded_path(PREVIOUS / "inputs/original_split_membership.csv"))
-    train = [original_by_id[r["source_row"]] for r in membership if r["subset"] == "train"]
-    original_test = [original_by_id[r["source_row"]] for r in membership if r["subset"] == "test"]
+    fr_nfr = read_csv(recorded_path(PREVIOUS / "inputs/fr_nfr_prepared.csv"))
+    fr_nfr_by_id = {r["source_row"]: r for r in fr_nfr}
+    membership = read_csv(recorded_path(PREVIOUS / "inputs/fr_nfr_split_membership.csv"))
+    train = [fr_nfr_by_id[r["source_row"]] for r in membership if r["subset"] == "train"]
+    fr_nfr_test = [fr_nfr_by_id[r["source_row"]] for r in membership if r["subset"] == "test"]
     partition = read_csv(BASE / "prepared/Promise_plus_partition.csv")
     additional = [r for r in partition if r["subset"] == "additional_training"]
     promise = [r for r in partition if r["subset"] == "external_test"]
@@ -101,13 +101,13 @@ def main():
         assert np.isclose(means[candidate["name"]], selection["cross_validation"][candidate["name"]]["mean_macro_f1"])
     assert max(means, key=means.get) == selection["semantic_head_selected"]
     models = {
-        "original_app_svm": (joblib.load(PROJECT / "classifier.joblib"), "text"),
-        "tuned_word_original_training": (joblib.load(BASE.parent / "experiment_03/results/models/selected_candidate.joblib"), "text"),
-        "semantic_original_training": (joblib.load(results / "models/semantic_original_training.joblib"), "embedding"),
+        "baseline_svm": (joblib.load(PROJECT / "classifier.joblib"), "text"),
+        "tuned_word_fr_nfr_training": (joblib.load(BASE.parent / "experiment_03/results/models/selected_candidate.joblib"), "text"),
+        "semantic_fr_nfr_training": (joblib.load(results / "models/semantic_fr_nfr_training.joblib"), "embedding"),
         "word_augmented_training": (joblib.load(results / "models/word_augmented_training.joblib"), "text"),
         "semantic_augmented_training": (joblib.load(results / "models/semantic_augmented_training.joblib"), "embedding"),
     }
-    datasets = {"original_test": original_test, "secreq": read_csv(PREVIOUS / "results/SecReq_FR_NFR_prepared.csv"), "promise_plus_heldout_projects": promise}
+    datasets = {"fr_nfr_test": fr_nfr_test, "secreq": read_csv(PREVIOUS / "results/SecReq_FR_NFR_prepared.csv"), "promise_plus_heldout_projects": promise}
     encoder = FrozenEncoder(args.model_dir)
     embedding_error, sample_records = 0.0, 0
     stored_predictions = read_csv(results / "predictions.csv")
@@ -152,8 +152,8 @@ def main():
             check_metrics(truth, [label] * len(rows), recorded["constant_label_baselines"][dataset][label])
             baseline_groups += 1
     previous = read_json(BASE.parent / "experiment_03/results/results.json")["models"]
-    for name, old_name in [("original_app_svm", "original_app_svm"), ("tuned_word_original_training", "word_pairs_balanced")]:
-        for dataset, old_dataset in [("original_test", "original_test"), ("secreq", "secreq_combined")]:
+    for name, old_name in [("baseline_svm", "baseline_svm"), ("tuned_word_fr_nfr_training", "word_pairs_balanced")]:
+        for dataset, old_dataset in [("fr_nfr_test", "fr_nfr_test"), ("secreq", "secreq_combined")]:
             for field in ["accuracy", "macro_precision", "macro_recall", "macro_f1"]:
                 assert np.isclose(recorded["models"][name][dataset][field], previous[old_name][old_dataset][field])
     check_files()
@@ -162,7 +162,7 @@ def main():
         "training_validation_predictions_checked": len(cv), "saved_test_predictions_recomputed": predictions_checked,
         "pooled_model_metric_groups_recomputed": metric_groups, "baseline_metric_groups_recomputed": baseline_groups,
         "per_project_metric_rows_checked": len(project_rows), "heldout_project_ids_disjoint_from_additional_training": True,
-        "retained_source_text_and_labels_unchanged": True, "previous_original_and_secreq_results_reproduced": True,
+        "retained_source_text_and_labels_unchanged": True, "previous_fr_nfr_and_secreq_results_reproduced": True,
         "fresh_encoder_alignment_records": sample_records, "maximum_fresh_embedding_difference": embedding_error,
         "encoder_weights_pinned_and_unchanged": True, "cv_means_recomputed": means,
         "app_model_replaced": False, "reference_labels_independently_reannotated": False,

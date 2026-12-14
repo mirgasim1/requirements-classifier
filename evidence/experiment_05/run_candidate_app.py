@@ -49,7 +49,7 @@ def application(predictor):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--condition", choices=["original_only", "augmented"], required=True)
+    parser.add_argument("--condition", choices=["fr_nfr_only", "augmented"], required=True)
     parser.add_argument("--model-dir", type=Path, default=BASE / "model_assets")
     parser.add_argument("--results", type=Path, default=BASE / "results")
     parser.add_argument("--port", type=int, default=8001)

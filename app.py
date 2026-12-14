@@ -10,7 +10,8 @@ import webbrowser
 import joblib
 
 BASE = Path(__file__).resolve().parent
-MODEL = joblib.load(BASE / "classifier.joblib")
+MODEL_PATH = BASE / "evidence/experiment_03/results/models/selected_candidate.joblib"
+MODEL = joblib.load(MODEL_PATH)
 LABELS = {"FR": "Functional", "NFR": "Non-functional"}
 
 

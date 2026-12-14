@@ -1,6 +1,6 @@
 {
   "review_status": "Provisional interpretive case analysis; independent human adjudication has not been performed.",
-  "definition_basis": "Sections 1 and 1.1 of the approved 50% report distinguish required software behaviour from quality attributes and constraints. Security mechanisms and business rules can make this boundary ambiguous. The notes do not establish replacement gold labels.",
+  "definition_basis": "Section 1.1 of the thesis distinguishes required software behaviour from quality attributes and constraints. Security mechanisms and business rules can make this boundary ambiguous. The notes do not establish replacement gold labels.",
   "notes": {
     "3151": {"interpretation": "security_quality_constraint", "reference_alignment": "plausible", "rationale": "Protection from unauthorized disclosure is a confidentiality concern. The statement also prescribes a verification action, so the NFR label is plausible rather than independently established."},
     "3156": {"interpretation": "security_mechanism_boundary", "reference_alignment": "boundary_or_mixed", "rationale": "Detecting replayed credentials is an observable security function. NFR is plausible under a security-topic convention, while a behaviour-based definition also supports a functional reading."},

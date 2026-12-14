@@ -1,7 +1,7 @@
 {
   "models": {
-    "original_only": {
-      "original_test": {
+    "fr_nfr_only": {
+      "fr_nfr_test": {
         "accuracy": 0.882996632996633,
         "macro_precision": 0.8674131061959061,
         "macro_recall": 0.8781674208144796,
@@ -87,7 +87,7 @@
       }
     },
     "augmented": {
-      "original_test": {
+      "fr_nfr_test": {
         "accuracy": 0.8644781144781145,
         "macro_precision": 0.847108639992728,
         "macro_recall": 0.8599736048265461,
@@ -174,7 +174,7 @@
     }
   },
   "epoch_selection": {
-    "original_only": {
+    "fr_nfr_only": {
       "selected_epochs": 3,
       "validation_macro_f1": 0.8559359980894952,
       "criterion": "Validation macro F1 only; earliest exact tie",
@@ -192,7 +192,7 @@
     }
   },
   "tokenization": {
-    "original_only": {
+    "fr_nfr_only": {
       "fitting": {
         "records": 3798,
         "truncated_to_256_tokens": 0
@@ -220,7 +220,7 @@
         "truncated_to_256_tokens": 0
       }
     },
-    "test_original_test": {
+    "test_fr_nfr_test": {
       "records": 1188,
       "truncated_to_256_tokens": 0
     },
@@ -233,7 +233,7 @@
       "truncated_to_256_tokens": 0
     }
   },
-  "protocol_sha256": "c2fb14b18bc2700258a2e4b40e33ac7a6843b15744d85c05d0c5b83f2aebaa79",
+  "protocol_sha256": "d43601609848baba0ee57d2d259373f5a3bae6cf8b96cdd079e05e7a3a554fa8",
   "versions": {
     "python": "3.12.10",
     "numpy": "2.5.3",
@@ -244,7 +244,7 @@
     "scikit-learn": "1.9.1"
   },
   "model_sha256": {
-    "original_only": "9d4c554d5d3e89ff752f57ff71300fef1228c1f3d760f51447513578a67395db",
+    "fr_nfr_only": "9d4c554d5d3e89ff752f57ff71300fef1228c1f3d760f51447513578a67395db",
     "augmented": "03c61173adc5f351e2b4a22590e6ecc04f375897594ee75cee03c82e09e4e8a8"
   },
   "app_model_replaced": false,

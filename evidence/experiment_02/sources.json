@@ -22,7 +22,7 @@
       "SecReq Common Electronic Purse (ePurse)'"
     ],
     "label_provenance": "The curated workbook already supplies FR/NFR in its Type column. The dataset description reports manual FR/NFR labelling by the authors where labels were missing. This experiment does not map security/non-security categories to FR/NFR.",
-    "adaptation": "Select the CPN and ePurse sections. Remove conflicting FR/NFR duplicate groups, extra same-label copies and any normalized matches with the original corpus. Retained text and Type labels are unchanged.",
+    "adaptation": "Select the CPN and ePurse sections. Remove conflicting FR/NFR duplicate groups, extra same-label copies and any normalized matches with the FR_NFR corpus. Retained text and Type labels are unchanged.",
     "age_note": "The 2025 release is a curated compilation of older source specifications, not newly collected 2025 requirements."
   },
   "related_publication": {
@@ -33,7 +33,7 @@
     "volume": 1198,
     "doi": "https://doi.org/10.1007/978-3-031-76459-2_35"
   },
-  "original_dataset": {
+  "fr_nfr_dataset": {
     "title": "FR_NFR_dataset",
     "authors": [
       "Sonali, Sonali",
@@ -46,15 +46,15 @@
     "licence": "CC BY 4.0",
     "prepared_records": 5936,
     "training_records": 4748,
-    "original_test_records": 1188,
-    "original_experiment_in_repository": "../experiment_01/"
+    "fr_nfr_test_records": 1188,
+    "fr_nfr_experiment_in_repository": "../experiment_01/"
   },
   "input_sha256": {
     "dcai24_src_dataset.xlsx": "216e0debeada8cd3741ec3bf9c7cd23f6c68fa98087a1200fc772406bf2df3ec",
-    "original_prepared.csv": "5c1ee75cebf50fb2c2a659edb4dc1eb6e18379e68b7ff16f9cbaa67458f20aad",
-    "original_results.json": "74e061a3a44975e41ac1d0081550a7556640eb8f22a2ad3aedff1bfb48092cb4",
-    "original_saved_classifier.joblib": "0695ca262f5f5824810499e8537a789204d95ade6cd2ea9e9b6f3d801c3445ce",
-    "original_split_membership.csv": "45025653672573e6512ebb315438e0d081864bff0ca28732d26f6ebe45078af7",
-    "original_test_predictions.csv": "c67d1aaa24dd5be6e8d9c0c93b231ebe74fcd4231b2145bcdd4de1890e0f0b26"
+    "fr_nfr_prepared.csv": "5c1ee75cebf50fb2c2a659edb4dc1eb6e18379e68b7ff16f9cbaa67458f20aad",
+    "fr_nfr_results.json": "74e061a3a44975e41ac1d0081550a7556640eb8f22a2ad3aedff1bfb48092cb4",
+    "fr_nfr_saved_classifier.joblib": "0695ca262f5f5824810499e8537a789204d95ade6cd2ea9e9b6f3d801c3445ce",
+    "fr_nfr_split_membership.csv": "45025653672573e6512ebb315438e0d081864bff0ca28732d26f6ebe45078af7",
+    "fr_nfr_test_predictions.csv": "c67d1aaa24dd5be6e8d9c0c93b231ebe74fcd4231b2145bcdd4de1890e0f0b26"
   }
 }

@@ -1,4 +1,4 @@
-"""Compare a fixed set of SVM settings using the original training data."""
+"""Compare a fixed set of SVM settings using the FR_NFR training data."""
 
 import argparse
 import csv
@@ -99,9 +99,9 @@ def main():
         print(name, flush=True)
 
     event("Protocol and preservation checks completed before fitting")
-    original = read_csv(recorded_path(PREVIOUS / "inputs/original_prepared.csv"))
-    by_id = {row["source_row"]: row for row in original}
-    membership = read_csv(recorded_path(PREVIOUS / "inputs/original_split_membership.csv"))
+    fr_nfr = read_csv(recorded_path(PREVIOUS / "inputs/fr_nfr_prepared.csv"))
+    by_id = {row["source_row"]: row for row in fr_nfr}
+    membership = read_csv(recorded_path(PREVIOUS / "inputs/fr_nfr_split_membership.csv"))
     train = [by_id[row["source_row"]] for row in membership if row["subset"] == "train"]
     test = [by_id[row["source_row"]] for row in membership if row["subset"] == "test"]
     assert (len(train), len(test)) == (4748, 1188)
@@ -147,11 +147,11 @@ def main():
     model = pipeline(chosen).fit(xtrain, ytrain)
     (output / "models").mkdir()
     joblib.dump(model, output / "models/selected_candidate.joblib", compress=3)
-    original_model = joblib.load(recorded_path(PREVIOUS / "inputs/original_saved_classifier.joblib"))
+    baseline_model = joblib.load(recorded_path(PREVIOUS / "inputs/fr_nfr_saved_classifier.joblib"))
     external = read_csv(PREVIOUS / "results/SecReq_FR_NFR_prepared.csv")
-    datasets = {"original_test": test, "secreq_combined": external}
+    datasets = {"fr_nfr_test": test, "secreq_combined": external}
     score_table, predictions, result = [], [], {}
-    for model_name, fitted in [("original_app_svm", original_model), (selected, model)]:
+    for model_name, fitted in [("baseline_svm", baseline_model), (selected, model)]:
         result[model_name] = {}
         for dataset_name, rows in datasets.items():
             texts = [row["requirement_text"] for row in rows]
@@ -178,7 +178,7 @@ def main():
     write_csv(output / "predictions.csv", ["model", "dataset", "source_row", "workbook_row", "source_project", "requirement_text", "reference_label", "predicted_label", "matches_reference"], predictions)
     write_json(output / "results.json", {
         "selected_candidate": selected, "selected_configuration": chosen, "models": result,
-        "training_records": len(train), "original_test_records": len(test), "external_records": len(external),
+        "training_records": len(train), "fr_nfr_test_records": len(test), "external_records": len(external),
         "versions": {"python": platform.python_version(), "scikit-learn": sklearn.__version__, "numpy": np.__version__, "joblib": joblib.__version__},
         "protocol_sha256": digest(protocol_path),
         "app_model_replaced": False,

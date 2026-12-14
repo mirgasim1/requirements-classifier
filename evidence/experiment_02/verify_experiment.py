@@ -68,11 +68,11 @@ def main():
     for name, expected in sources["input_sha256"].items():
         assert sha256(recorded_path(INPUT / name)) == expected
 
-    original = read_csv(recorded_path(INPUT / "original_prepared.csv"))
-    original_by_id = {row["source_row"]: row for row in original}
-    split = read_csv(recorded_path(INPUT / "original_split_membership.csv"))
-    train = [original_by_id[row["source_row"]] for row in split if row["subset"] == "train"]
-    test = [original_by_id[row["source_row"]] for row in split if row["subset"] == "test"]
+    fr_nfr = read_csv(recorded_path(INPUT / "fr_nfr_prepared.csv"))
+    fr_nfr_by_id = {row["source_row"]: row for row in fr_nfr}
+    split = read_csv(recorded_path(INPUT / "fr_nfr_split_membership.csv"))
+    train = [fr_nfr_by_id[row["source_row"]] for row in split if row["subset"] == "train"]
+    test = [fr_nfr_by_id[row["source_row"]] for row in split if row["subset"] == "test"]
     assert len(train) == 4748 and len(test) == 1188
     assert not ({row["source_row"] for row in train} & {row["source_row"] for row in test})
     raw = workbook_rows(INPUT / "dcai24_src_dataset.xlsx")
@@ -90,7 +90,7 @@ def main():
         for field in FIELDS:
             assert str(source[field]) == row[field]
     assert len({match_key(row["requirement_text"]) for row in prepared}) == len(prepared)
-    assert not ({match_key(row["requirement_text"]) for row in prepared} & {match_key(row["requirement_text"]) for row in original})
+    assert not ({match_key(row["requirement_text"]) for row in prepared} & {match_key(row["requirement_text"]) for row in fr_nfr})
     assert Counter(row["exclusion_reason"] for row in excluded) == {"outside_selected_projects": 3148, "conflicting_binary_label_group": 34, "additional_same_label_duplicate": 47}
 
     folds = read_csv(output / "cv_fold_membership.csv")
@@ -115,9 +115,9 @@ def main():
     summaries = {(row["model"], row["dataset"]): row for row in read_csv(output / "model_comparison.csv")}
     class_rows = {(row["model"], row["dataset"], row["label"]): row for row in read_csv(output / "per_class_metrics.csv")}
     matrix_rows = {(row["model"], row["dataset"], row["reference_label"], row["predicted_label"]): int(row["count"]) for row in read_csv(output / "confusion_matrices.csv")}
-    datasets = {"original_test": test, "secreq_combined": prepared}
+    datasets = {"fr_nfr_test": test, "secreq_combined": prepared}
     checked_predictions, selected_disagreements = 0, set()
-    app_model = joblib.load(recorded_path(INPUT / "original_saved_classifier.joblib"))
+    app_model = joblib.load(recorded_path(INPUT / "fr_nfr_saved_classifier.joblib"))
     for name, model_result in results["models"].items():
         model = joblib.load(output / "models" / f"{name}.joblib")
         for dataset, rows in datasets.items():
@@ -169,10 +169,10 @@ def main():
         writer.writeheader()
         writer.writerows(baseline_rows)
     verification = {
-        "status": "passed", "input_hashes_match": True, "canonical_original_input_hashes_match": True,
+        "status": "passed", "input_hashes_match": True, "canonical_fr_nfr_input_hashes_match": True,
         "raw_text_and_labels_preserved": True, "all_source_rows_accounted_for": True,
         "prepared_records": len(prepared), "prepared_label_counts": dict(Counter(row["label"] for row in prepared)),
-        "normalized_overlap_with_original": 0, "original_split_preserved": True,
+        "normalized_overlap_with_fr_nfr": 0, "fr_nfr_split_preserved": True,
         "training_only_model_selection_checked": True, "saved_predictions_recomputed": checked_predictions,
         "metric_groups_independently_recomputed": len(summaries),
         "selected_model_disagreements": len(errors), "saved_application_predictions_match_svm": True,

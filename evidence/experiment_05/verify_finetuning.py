@@ -66,13 +66,13 @@ def main():
     torch.set_num_threads(4)
     torch.set_num_interop_threads(1)
     torch.use_deterministic_algorithms(True)
-    original = read_csv(recorded_path(PREVIOUS / "inputs/original_prepared.csv"))
-    original_by_id = {r["source_row"]: {**r, "source_id": "original:" + r["source_row"]} for r in original}
-    membership = read_csv(recorded_path(PREVIOUS / "inputs/original_split_membership.csv"))
-    original_test = [original_by_id[r["source_row"]] for r in membership if r["subset"] == "test"]
+    fr_nfr = read_csv(recorded_path(PREVIOUS / "inputs/fr_nfr_prepared.csv"))
+    fr_nfr_by_id = {r["source_row"]: {**r, "source_id": "fr_nfr:" + r["source_row"]} for r in fr_nfr}
+    membership = read_csv(recorded_path(PREVIOUS / "inputs/fr_nfr_split_membership.csv"))
+    fr_nfr_test = [fr_nfr_by_id[r["source_row"]] for r in membership if r["subset"] == "test"]
     partition = [{**r, "source_id": "promise_plus:" + r["source_line"]} for r in read_csv(FOUR / "prepared/Promise_plus_partition.csv")]
     datasets = {
-        "original_test": original_test,
+        "fr_nfr_test": fr_nfr_test,
         "secreq": [{**r, "source_id": "secreq:" + r["workbook_row"]} for r in read_csv(PREVIOUS / "results/SecReq_FR_NFR_prepared.csv")],
         "promise_plus_heldout_projects": [r for r in partition if r["subset"] == "external_test"],
     }
@@ -80,7 +80,7 @@ def main():
     predictions = read_csv(output / "predictions.csv")
     validation_predictions_checked, test_predictions_checked, metric_groups, maximum_logit_error = 0, 0, 0, 0.0
     selected = read_json(output / "epoch_selection.json")
-    for condition in ["original_only", "augmented"]:
+    for condition in ["fr_nfr_only", "augmented"]:
         fit = [r for r in splits if r["condition"] == condition and r["subset"] == "fitting"]
         validation = [r for r in splits if r["condition"] == condition and r["subset"] == "validation"]
         refit = [r for r in splits if r["condition"] == condition and r["subset"] == "refit"]

@@ -77,22 +77,22 @@ def main():
         print(stage, flush=True)
 
     event("Protocol and source hashes verified before fitting")
-    original = read_csv(recorded_path(PREVIOUS / "inputs/original_prepared.csv"))
-    by_id = {r["source_row"]: r for r in original}
-    membership = read_csv(recorded_path(PREVIOUS / "inputs/original_split_membership.csv"))
+    fr_nfr = read_csv(recorded_path(PREVIOUS / "inputs/fr_nfr_prepared.csv"))
+    by_id = {r["source_row"]: r for r in fr_nfr}
+    membership = read_csv(recorded_path(PREVIOUS / "inputs/fr_nfr_split_membership.csv"))
     train = [by_id[r["source_row"]] for r in membership if r["subset"] == "train"]
-    original_test = [by_id[r["source_row"]] for r in membership if r["subset"] == "test"]
+    fr_nfr_test = [by_id[r["source_row"]] for r in membership if r["subset"] == "test"]
     partition = read_csv(BASE / "prepared/Promise_plus_partition.csv")
     additional = [r for r in partition if r["subset"] == "additional_training"]
     promise_test = [r for r in partition if r["subset"] == "external_test"]
-    assert (len(train), len(original_test), len(additional), len(promise_test)) == (4748, 1188, protocol["additional_training"]["records"], protocol["promise_plus_test"]["records"])
+    assert (len(train), len(fr_nfr_test), len(additional), len(promise_test)) == (4748, 1188, protocol["additional_training"]["records"], protocol["promise_plus_test"]["records"])
     assert not ({r["project_id"] for r in additional} & {r["project_id"] for r in promise_test})
     xtrain = [r["requirement_text"] for r in train]
     ytrain = np.asarray([r["label"] for r in train])
     encoder = FrozenEncoder(args.model_dir)
-    embeddings, encoding_train = encoder.encode(xtrain, name="original training")
-    np.save(output / "original_training_embeddings.npy", embeddings, allow_pickle=False)
-    event("Original training vectors encoded with fixed public model")
+    embeddings, encoding_train = encoder.encode(xtrain, name="FR_NFR training")
+    np.save(output / "fr_nfr_training_embeddings.npy", embeddings, allow_pickle=False)
+    event("FR_NFR training vectors encoded with fixed public model")
     folds = list(StratifiedKFold(n_splits=5, shuffle=True, random_state=42).split(embeddings, ytrain))
     old_folds = {r["source_row"]: int(r["validation_fold"]) for r in read_csv(PREVIOUS / "results/cv_fold_membership.csv")}
     assert all(old_folds[train[index]["source_row"]] == number for number, (_, validation) in enumerate(folds, start=1) for index in validation)
@@ -113,24 +113,24 @@ def main():
     chosen = next(c for c in protocol["head_candidates"] if c["name"] == selected)
     write_csv(output / "cv_scores.csv", ["candidate", "fold", "macro_f1"], cv_rows)
     write_csv(output / "cv_predictions.csv", ["candidate", "fold", "source_row", "reference_label", "predicted_label"], cv_predictions)
-    write_json(output / "model_selection.json", {"semantic_head_selected": selected, "selected_configuration": chosen, "cross_validation": cv, "selection_data": "Original training folds only", "external_data_used_for_selection": False, "selection_is_not_a_deployment_decision": True})
+    write_json(output / "model_selection.json", {"semantic_head_selected": selected, "selected_configuration": chosen, "cross_validation": cv, "selection_data": "FR_NFR training folds only", "external_data_used_for_selection": False, "selection_is_not_a_deployment_decision": True})
     event(f"Semantic configuration recorded before any test prediction: {selected}")
     additional_vectors, encoding_additional = encoder.encode([r["requirement_text"] for r in additional], name="additional training")
     np.save(output / "additional_training_embeddings.npy", additional_vectors, allow_pickle=False)
-    semantic_original = LinearSVC(C=chosen["C"], class_weight=chosen["class_weight"], random_state=42, max_iter=20000).fit(embeddings, ytrain)
+    semantic_fr_nfr = LinearSVC(C=chosen["C"], class_weight=chosen["class_weight"], random_state=42, max_iter=20000).fit(embeddings, ytrain)
     semantic_augmented = LinearSVC(C=chosen["C"], class_weight=chosen["class_weight"], random_state=42, max_iter=20000).fit(np.vstack([embeddings, additional_vectors]), np.concatenate([ytrain, np.asarray([r["label"] for r in additional])]))
     word_augmented = Pipeline([("tfidf", TfidfVectorizer(ngram_range=(1, 2), lowercase=True, stop_words=None)), ("classifier", LinearSVC(C=1.0, class_weight="balanced", random_state=42, max_iter=10000))]).fit(xtrain + [r["requirement_text"] for r in additional], np.concatenate([ytrain, np.asarray([r["label"] for r in additional])]))
-    for name, model in [("semantic_original_training", semantic_original), ("semantic_augmented_training", semantic_augmented), ("word_augmented_training", word_augmented)]:
+    for name, model in [("semantic_fr_nfr_training", semantic_fr_nfr), ("semantic_augmented_training", semantic_augmented), ("word_augmented_training", word_augmented)]:
         joblib.dump(model, output / "models" / f"{name}.joblib", compress=3)
-    event("All original-only and augmented candidates fitted before test evaluation")
+    event("All FR_NFR-only and augmented candidates fitted before test evaluation")
     models = {
-        "original_app_svm": (joblib.load(PROJECT / "classifier.joblib"), "text"),
-        "tuned_word_original_training": (joblib.load(BASE.parent / "experiment_03/results/models/selected_candidate.joblib"), "text"),
-        "semantic_original_training": (semantic_original, "embedding"),
+        "baseline_svm": (joblib.load(PROJECT / "classifier.joblib"), "text"),
+        "tuned_word_fr_nfr_training": (joblib.load(BASE.parent / "experiment_03/results/models/selected_candidate.joblib"), "text"),
+        "semantic_fr_nfr_training": (semantic_fr_nfr, "embedding"),
         "word_augmented_training": (word_augmented, "text"),
         "semantic_augmented_training": (semantic_augmented, "embedding"),
     }
-    datasets = {"original_test": original_test, "secreq": read_csv(PREVIOUS / "results/SecReq_FR_NFR_prepared.csv"), "promise_plus_heldout_projects": promise_test}
+    datasets = {"fr_nfr_test": fr_nfr_test, "secreq": read_csv(PREVIOUS / "results/SecReq_FR_NFR_prepared.csv"), "promise_plus_heldout_projects": promise_test}
     predictions, table, class_rows, per_project_rows, all_results, baselines, encoding_test = [], [], [], [], {}, {}, {}
     for dataset, rows in datasets.items():
         texts = [r["requirement_text"] for r in rows]
@@ -145,7 +145,7 @@ def main():
             table.append({"model": name, "dataset": dataset, "records": len(rows), **{key: scores[key] for key in ["accuracy", "macro_precision", "macro_recall", "macro_f1"]}, "FR_recall": scores["FR"]["recall"], "NFR_recall": scores["NFR"]["recall"]})
             class_rows.extend({"model": name, "dataset": dataset, "label": label, **scores[label]} for label in LABELS)
             predictions.extend({"model": name, "dataset": dataset, "source_row": r.get("source_row", ""), "source_line": r.get("source_line", ""), "workbook_row": r.get("workbook_row", ""), "project_id": r.get("project_id", r.get("source_project", "")), "requirement_text": r["requirement_text"], "source_label": r.get("source_label", r["label"]), "reference_label": r["label"], "predicted_label": str(label), "matches_reference": int(r["label"] == label)} for r, label in zip(rows, labels))
-            if dataset != "original_test":
+            if dataset != "fr_nfr_test":
                 for project in sorted({r.get("project_id", r.get("source_project")) for r in rows}):
                     ids = [i for i, r in enumerate(rows) if r.get("project_id", r.get("source_project")) == project]
                     group_scores = metrics([truth[i] for i in ids], labels[ids])
@@ -157,12 +157,12 @@ def main():
     write_csv(output / "per_project_metrics.csv", ["model", "dataset", "project_id", "records", "accuracy", "macro_precision", "macro_recall", "macro_f1"], per_project_rows)
     write_json(output / "results.json", {
         "protocol_sha256": digest(BASE / "protocol.json"), "semantic_configuration": chosen, "models": all_results, "constant_label_baselines": baselines,
-        "original_training_records": len(train), "additional_training_records": len(additional), "augmented_training_records": len(train) + len(additional),
+        "fr_nfr_training_records": len(train), "additional_training_records": len(additional), "augmented_training_records": len(train) + len(additional),
         "dataset_counts": {name: {"records": len(rows), "labels": dict(Counter(r["label"] for r in rows))} for name, rows in datasets.items()},
-        "encoding": {"original_training": encoding_train, "additional_training": encoding_additional, **encoding_test},
+        "encoding": {"fr_nfr_training": encoding_train, "additional_training": encoding_additional, **encoding_test},
         "versions": {"python": platform.python_version(), **{name: importlib.metadata.version(name) for name in ["numpy", "scipy", "scikit-learn", "joblib", "onnxruntime", "tokenizers"]}},
         "app_model_replaced": False, "external_scores_used_to_select_or_deploy": False,
-        "qualification": "All comparisons are retained. Existing original/SecReq evidence was inspected earlier. New PROMISE+ partition fixed before prediction. Augmented conditions have seen other projects from the same new source and are not source-unseen tests.",
+        "qualification": "All comparisons are retained. Existing FR_NFR/SecReq evidence was inspected earlier. New PROMISE+ partition fixed before prediction. Augmented conditions have seen other projects from the same new source and are not source-unseen tests.",
         "confusion_matrix_label_order": LABELS, "confusion_matrix_orientation": "Rows reference, columns prediction",
     })
     check_files()

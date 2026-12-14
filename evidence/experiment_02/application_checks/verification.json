@@ -2,7 +2,7 @@
   "date": "2026-10-22",
   "status": "passed",
   "requirements_checked": 8,
-  "requirement_source": "50% report, Section 2.1, printed page 16",
+  "requirement_source": "Thesis, Section 2.1 (Baseline SVM prototype checks)",
   "checks": [
     {
       "requirement": "FR1",

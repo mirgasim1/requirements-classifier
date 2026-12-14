@@ -1,4 +1,4 @@
-"""Compare three classifiers using the original split and the SecReq sections."""
+"""Compare three classifiers using the FR_NFR split and the SecReq sections."""
 
 import argparse
 import csv
@@ -104,10 +104,10 @@ def workbook_rows(path):
     return rows
 
 
-def near_match_screen(external, original):
-    original_keys = [match_key(row["requirement_text"]) for row in original]
+def near_match_screen(external, fr_nfr):
+    fr_nfr_keys = [match_key(row["requirement_text"]) for row in fr_nfr]
     grams, index = [], defaultdict(list)
-    for number, key in enumerate(original_keys):
+    for number, key in enumerate(fr_nfr_keys):
         words = key.split()
         group = set(zip(words, words[1:], words[2:]))
         grams.append(group)
@@ -123,18 +123,18 @@ def near_match_screen(external, original):
             jaccard = shared / len(group | grams[number])
             if jaccard < 0.30:
                 continue
-            ratio = difflib.SequenceMatcher(None, key, original_keys[number], autojunk=False).ratio()
+            ratio = difflib.SequenceMatcher(None, key, fr_nfr_keys[number], autojunk=False).ratio()
             if ratio >= 0.80 or jaccard >= 0.70:
                 candidates.append({
                     "workbook_row": row["workbook_row"], "source_project": row["source_project"],
-                    "original_source_row": original[number]["source_row"],
+                    "fr_nfr_source_row": fr_nfr[number]["source_row"],
                     "sequence_similarity": ratio, "word_trigram_jaccard": jaccard,
-                    "external_text": row["requirement_text"], "original_text": original[number]["requirement_text"],
+                    "external_text": row["requirement_text"], "fr_nfr_text": fr_nfr[number]["requirement_text"],
                 })
     return candidates
 
 
-def prepare(original, output):
+def prepare(fr_nfr, output):
     source = INPUT / "dcai24_src_dataset.xlsx"
     if digest(source) != WORKBOOK_SHA256:
         raise ValueError("The source workbook differs from the inspected version.")
@@ -144,7 +144,7 @@ def prepare(original, output):
         if row["label"] in LABELS and match_key(row["requirement_text"]):
             groups[match_key(row["requirement_text"])].append(row)
     conflicts = {key for key, group in groups.items() if len({row["label"] for row in group}) > 1}
-    original_keys = {match_key(row["requirement_text"]) for row in original}
+    fr_nfr_keys = {match_key(row["requirement_text"]) for row in fr_nfr}
     kept, excluded, seen = [], [], set()
     for row in raw:
         key = match_key(row["requirement_text"])
@@ -159,8 +159,8 @@ def prepare(original, output):
             reason = "spreadsheet_error_in_requirement_text"
         elif key in conflicts:
             reason = "conflicting_binary_label_group"
-        elif key in original_keys:
-            reason = "normalized_word_match_with_original_dataset"
+        elif key in fr_nfr_keys:
+            reason = "normalized_word_match_with_fr_nfr_dataset"
         elif key in seen:
             reason = "additional_same_label_duplicate"
         if reason:
@@ -172,12 +172,12 @@ def prepare(original, output):
     write_csv(output / "excluded_records.csv", FIELDS + ["exclusion_reason"], excluded)
     conflict_rows = [{**row, "matching_key": match_key(row["requirement_text"])} for row in raw if row["source_project"] and match_key(row["requirement_text"]) in conflicts]
     write_csv(output / "conflicting_label_records.csv", FIELDS + ["matching_key"], conflict_rows)
-    near_matches = near_match_screen(kept, original)
-    write_csv(output / "near_match_candidates.csv", ["workbook_row", "source_project", "original_source_row", "sequence_similarity", "word_trigram_jaccard", "external_text", "original_text"], near_matches)
+    near_matches = near_match_screen(kept, fr_nfr)
+    write_csv(output / "near_match_candidates.csv", ["workbook_row", "source_project", "fr_nfr_source_row", "sequence_similarity", "word_trigram_jaccard", "external_text", "fr_nfr_text"], near_matches)
     if near_matches:
         raise ValueError("Review the flagged near matches before running predictions.")
     assert len(kept) + len(excluded) == len(raw)
-    assert len(seen) == len(kept) and not (seen & original_keys)
+    assert len(seen) == len(kept) and not (seen & fr_nfr_keys)
     assert all(row["label"] in LABELS and row["source_project"] for row in kept)
     assert not any(match_key(row["requirement_text"]) in conflicts for row in kept)
     summary = {
@@ -189,13 +189,13 @@ def prepare(original, output):
         "prepared_label_counts": dict(Counter(row["label"] for row in kept)),
         "prepared_project_label_counts": {project: dict(Counter(row["label"] for row in kept if row["source_project"] == project)) for project in PROJECTS.values()},
         "selected_conflicting_groups": len({match_key(row["requirement_text"]) for row in conflict_rows}),
-        "remaining_normalized_matches_with_original": len(seen & original_keys),
+        "remaining_normalized_matches_with_fr_nfr": len(seen & fr_nfr_keys),
         "near_match_candidates": len(near_matches),
         "source_sha256": digest(source),
         "prepared_sha256": digest(output / "SecReq_FR_NFR_prepared.csv"),
         "matching_rule": "NFKC normalization, casefold and Unicode word tokens. Used only for matching.",
         "duplicate_rule": "Conflicting FR/NFR groups are identified across the whole workbook. Within the selected projects, keep the first remaining same-label occurrence in workbook order.",
-        "near_match_rule": "Use shared word trigrams to find ten candidate original records per external statement. Check candidates with trigram Jaccard >= 0.30; flag sequence similarity >= 0.80 or trigram Jaccard >= 0.70. This is not an exhaustive semantic-overlap test.",
+        "near_match_rule": "Use shared word trigrams to find ten candidate FR_NFR records per external statement. Check candidates with trigram Jaccard >= 0.30; flag sequence similarity >= 0.80 or trigram Jaccard >= 0.70. This is not an exhaustive semantic-overlap test.",
         "input_text": "The Requirement cell only. Text and supplied Type labels of retained records are unchanged. IDs, source names and category fields are not classifier inputs.",
         "label_review": "No independent relabelling of the retained requirements. Disagreements measure differences from the published reference labels, not necessarily proven model mistakes.",
         "scope": "The CPN and ePurse sections only. These are two security-heavy specifications, not the whole merged dataset or a representative sample of all software domains.",
@@ -236,14 +236,14 @@ def main():
         write_json(output / "execution_order.json", events)
         print(name, flush=True)
 
-    original = read_csv(recorded_path(INPUT / "original_prepared.csv"))
-    train, test = train_test_split(original, test_size=0.20, random_state=42, stratify=[row["label"] for row in original])
-    membership = read_csv(recorded_path(INPUT / "original_split_membership.csv"))
+    fr_nfr = read_csv(recorded_path(INPUT / "fr_nfr_prepared.csv"))
+    train, test = train_test_split(fr_nfr, test_size=0.20, random_state=42, stratify=[row["label"] for row in fr_nfr])
+    membership = read_csv(recorded_path(INPUT / "fr_nfr_split_membership.csv"))
     for subset, rows in [("train", train), ("test", test)]:
         assert [row["source_row"] for row in rows] == [row["source_row"] for row in membership if row["subset"] == subset]
     assert (len(train), len(test)) == (4748, 1188)
     assert not ({row["source_row"] for row in train} & {row["source_row"] for row in test})
-    external, preparation = prepare(original, output)
+    external, preparation = prepare(fr_nfr, output)
     event("Preparation finished before training and evaluation")
 
     xtrain = [row["requirement_text"] for row in train]
@@ -272,20 +272,20 @@ def main():
     selected = max(cv, key=lambda name: cv[name]["mean_macro_f1"])
     write_csv(output / "cv_scores.csv", ["model", "fold", "macro_f1"], cv_rows)
     write_json(output / "model_selection.json", {
-        "criterion": "Highest mean five-fold macro F1 within the original training data only",
+        "criterion": "Highest mean five-fold macro F1 within the FR_NFR training data only",
         "tie_rule": "First model in the recorded classifier order if means are exactly equal",
         "selected_model": selected, "cross_validation": cv,
         "external_data_used_for_selection": False,
     })
     event(f"Model selected before either test set was evaluated: {selected}")
 
-    datasets = {"original_test": test, "secreq_combined": external}
+    datasets = {"fr_nfr_test": test, "secreq_combined": external}
     predictions_for_csv = {name: [] for name in datasets}
     comparisons, class_rows, matrix_rows, disagreements = [], [], [], []
     results = {}
     (output / "models").mkdir()
-    recorded_predictions = {row["source_row"]: row["predicted_label"] for row in read_csv(recorded_path(INPUT / "original_test_predictions.csv"))}
-    saved_model = joblib.load(recorded_path(INPUT / "original_saved_classifier.joblib"))
+    recorded_predictions = {row["source_row"]: row["predicted_label"] for row in read_csv(recorded_path(INPUT / "fr_nfr_test_predictions.csv"))}
+    saved_model = joblib.load(recorded_path(INPUT / "fr_nfr_saved_classifier.joblib"))
     app_matches_svm = {}
 
     def add_scores(model_name, dataset_name, rows, predictions):
@@ -309,7 +309,7 @@ def main():
                 app_matches_svm[dataset] = bool(np.array_equal(predictions, saved_model.predict(texts)))
                 if not app_matches_svm[dataset]:
                     raise ValueError("The refitted SVM differs from the saved application model.")
-                if dataset == "original_test":
+                if dataset == "fr_nfr_test":
                     assert all(prediction == recorded_predictions[row["source_row"]] for row, prediction in zip(rows, predictions))
             for row, prediction in zip(rows, predictions):
                 item = {
@@ -339,31 +339,31 @@ def main():
     write_csv(output / "confusion_matrices.csv", ["model", "dataset", "reference_label", "predicted_label", "count"], matrix_rows)
     majority = Counter(ytrain).most_common(1)[0][0]
     baselines = {name: metrics([row["label"] for row in rows], [majority] * len(rows)) for name, rows in datasets.items()}
-    original_result = json.loads((recorded_path(INPUT / "original_results.json")).read_text(encoding="utf-8"))
-    assert np.isclose(results["linear_svm"]["original_test"]["accuracy"], original_result["accuracy"])
+    baseline_result = json.loads((recorded_path(INPUT / "fr_nfr_results.json")).read_text(encoding="utf-8"))
+    assert np.isclose(results["linear_svm"]["fr_nfr_test"]["accuracy"], baseline_result["accuracy"])
     event("All prediction and metric files written")
     result = {
-        "experiment_date": "2026-10-22", "experiment": "Original-data model comparison and SecReq external case study",
+        "experiment_date": datetime.now(timezone.utc).date().isoformat(), "experiment": "FR_NFR-data model comparison and SecReq external case study",
         "selected_model": selected,
         "versions": {"python": platform.python_version(), "scikit-learn": sklearn.__version__, "numpy": np.__version__, "scipy": scipy.__version__, "joblib": joblib.__version__},
-        "training_records": len(train), "original_test_records": len(test), "external_test_records": len(external),
-        "training_counts": dict(Counter(ytrain)), "original_test_counts": dict(Counter(row["label"] for row in test)),
+        "training_records": len(train), "fr_nfr_test_records": len(test), "external_test_records": len(external),
+        "training_counts": dict(Counter(ytrain)), "fr_nfr_test_counts": dict(Counter(row["label"] for row in test)),
         "tfidf_settings": models[selected].named_steps["tfidf"].get_params(),
         "classifier_settings": {name: classifier.get_params() for name, classifier in classifiers.items()},
-        "validation": "Five identical stratified folds within the original training data only; shuffle=True, random_state=42. Each pipeline refits TF-IDF inside each fold. Three fixed configurations, with no parameter search.",
+        "validation": "Five identical stratified folds within the FR_NFR training data only; shuffle=True, random_state=42. Each pipeline refits TF-IDF inside each fold. Three fixed configurations, with no parameter search.",
         "input_features": "Requirement text only; no IDs, labels, source names or subcategory columns.",
         "models": results, "training_majority_label": majority, "training_majority_baselines": baselines,
         "external_disagreements_selected_model": len(disagreements), "preparation": preparation,
         "confusion_matrix_label_order": LABELS, "confusion_matrix_orientation": "Rows are reference labels; columns are predicted labels",
         "input_sha256": {name: digest(recorded_path(INPUT / name)) for name in sorted(sources["input_sha256"])},
-        "verification": {"original_split_and_order_match": True, "svm_matches_recorded_original_predictions": True, "saved_application_matches_refitted_svm": app_matches_svm},
+        "verification": {"fr_nfr_split_and_order_match": True, "svm_matches_recorded_fr_nfr_predictions": True, "saved_application_matches_refitted_svm": app_matches_svm},
         "limitations": [
             "External evaluation covers the CPN and ePurse sections only, not the complete merged workbook or all software domains.",
             "These specifications contain many security requirements, and the supplied labels reflect the source authors' classification conventions.",
             "The supplied FR/NFR labels have not been independently reannotated. A disagreement is not automatically a proven classifier error.",
-            "Exact normalized overlap and a limited near-match screen were checked. Complete semantic or underlying project independence from the original mixed corpus is not established.",
+            "Exact normalized overlap and a limited near-match screen were checked. Complete semantic or underlying project independence from the FR_NFR mixed corpus is not established.",
             "Different wording, label conventions and category distributions can affect scores. This experiment does not isolate a causal domain-shift effect.",
-            "The original holdout was already inspected during the 50% stage. It is not a newly untouched test set.",
+            "The FR_NFR test results were already examined in Experiment 1. Later comparisons on this test subset are exploratory.",
             "The curated dataset version was released in 2025. Its underlying specifications are older; the release date is not the collection date.",
             "Three fixed model configurations are compared, not every possible model or tuning setting.",
             "No user study, measured time saving or concurrent-use evaluation is included in this experiment.",

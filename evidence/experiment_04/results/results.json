@@ -1,13 +1,13 @@
 {
-  "protocol_sha256": "6f1fbc4e5a4503f0c22c410a60a869f9452128e3d61db03e03897473e76499d5",
+  "protocol_sha256": "d1fe6ecdf3f02ee1e480c8325f06de2ff921911fe08a2da464cbb68c1f797763",
   "semantic_configuration": {
     "name": "semantic_svm_C1.0_unweighted",
     "C": 1.0,
     "class_weight": null
   },
   "models": {
-    "original_app_svm": {
-      "original_test": {
+    "baseline_svm": {
+      "fr_nfr_test": {
         "accuracy": 0.8796296296296297,
         "macro_precision": 0.8760814880069134,
         "macro_recall": 0.8528092006033183,
@@ -92,8 +92,8 @@
         ]
       }
     },
-    "tuned_word_original_training": {
-      "original_test": {
+    "tuned_word_fr_nfr_training": {
+      "fr_nfr_test": {
         "accuracy": 0.8998316498316499,
         "macro_precision": 0.8901491506304126,
         "macro_recall": 0.8868966817496229,
@@ -178,8 +178,8 @@
         ]
       }
     },
-    "semantic_original_training": {
-      "original_test": {
+    "semantic_fr_nfr_training": {
+      "fr_nfr_test": {
         "accuracy": 0.867003367003367,
         "macro_precision": 0.8641322877599726,
         "macro_recall": 0.8355957767722474,
@@ -265,7 +265,7 @@
       }
     },
     "word_augmented_training": {
-      "original_test": {
+      "fr_nfr_test": {
         "accuracy": 0.898989898989899,
         "macro_precision": 0.8909599015485591,
         "macro_recall": 0.8833333333333333,
@@ -351,7 +351,7 @@
       }
     },
     "semantic_augmented_training": {
-      "original_test": {
+      "fr_nfr_test": {
         "accuracy": 0.8594276094276094,
         "macro_precision": 0.8588656389585302,
         "macro_recall": 0.8233974358974359,
@@ -438,7 +438,7 @@
     }
   },
   "constant_label_baselines": {
-    "original_test": {
+    "fr_nfr_test": {
       "FR": {
         "accuracy": 0.6565656565656566,
         "macro_precision": 0.3282828282828283,
@@ -613,11 +613,11 @@
       }
     }
   },
-  "original_training_records": 4748,
+  "fr_nfr_training_records": 4748,
   "additional_training_records": 1496,
   "augmented_training_records": 6244,
   "dataset_counts": {
-    "original_test": {
+    "fr_nfr_test": {
       "records": 1188,
       "labels": {
         "NFR": 408,
@@ -640,7 +640,7 @@
     }
   },
   "encoding": {
-    "original_training": {
+    "fr_nfr_training": {
       "records": 4748,
       "truncated_to_512_tokens": 0,
       "dimensions": 384
@@ -650,7 +650,7 @@
       "truncated_to_512_tokens": 0,
       "dimensions": 384
     },
-    "original_test": {
+    "fr_nfr_test": {
       "records": 1188,
       "truncated_to_512_tokens": 0,
       "dimensions": 384
@@ -677,7 +677,7 @@
   },
   "app_model_replaced": false,
   "external_scores_used_to_select_or_deploy": false,
-  "qualification": "All comparisons are retained. Existing original/SecReq evidence was inspected earlier. New PROMISE+ partition fixed before prediction. Augmented conditions have seen other projects from the same new source and are not source-unseen tests.",
+  "qualification": "All comparisons are retained. Existing FR_NFR/SecReq evidence was inspected earlier. New PROMISE+ partition fixed before prediction. Augmented conditions have seen other projects from the same new source and are not source-unseen tests.",
   "confusion_matrix_label_order": [
     "FR",
     "NFR"

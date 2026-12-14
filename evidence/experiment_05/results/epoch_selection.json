@@ -1,5 +1,5 @@
 {
-  "original_only": {
+  "fr_nfr_only": {
     "selected_epochs": 3,
     "validation_macro_f1": 0.8559359980894952,
     "criterion": "Validation macro F1 only; earliest exact tie",

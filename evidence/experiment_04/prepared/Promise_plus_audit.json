@@ -120,9 +120,9 @@
     "67"
   ],
   "exclusion_counts": {
-    "normalized_match_with_original_dataset": 324,
-    "near_match_with_original_dataset": 155,
-    "project_has_observed_overlap_with_original": 877,
+    "normalized_match_with_fr_nfr_dataset": 324,
+    "near_match_with_fr_nfr_dataset": 155,
+    "project_has_observed_overlap_with_fr_nfr": 877,
     "additional_same_label_duplicate": 23
   },
   "subset_counts": {
@@ -224,7 +224,7 @@
   },
   "binary_mapping_scope": "Original functional class F versus the published NFR quality subcategories. This is a documented binary reduction, not native FR/NFR string labels and not security/non-security conversion.",
   "project_partition": "Sort surviving numeric project IDs, shuffle once with Python random.Random(42), assign first ceil(projects/2) to test and remainder to optional additional training. No split was selected using scores.",
-  "overlap_screen": "NFKC/casefold word normalization; top-ten shared word-trigram shortlist with Jaccard >=0.30 and sequence >=0.80 or Jaccard >=0.70. Exclude whole projects with any observed match to all 5936 original records. This is a limited text screen, not proof of complete semantic or project independence.",
+  "overlap_screen": "NFKC/casefold word normalization; top-ten shared word-trigram shortlist with Jaccard >=0.30 and sequence >=0.80 or Jaccard >=0.70. Exclude whole projects with any observed match to all 5936 FR_NFR records. This is a limited text screen, not proof of complete semantic or project independence.",
   "retained_texts_and_source_labels": "Unchanged after removing ARFF quoting and record delimiters; no content repairs or relabelling.",
   "parser": "Accept the source's records with or without comma after the closing quote. Count and preserve every unparsed record separately, without guessing its label.",
   "source_sha256": "9772c11732b93a3b03d96f07bfacaaa552992ea492cb020c98284c930dbf510a",

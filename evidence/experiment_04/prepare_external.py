@@ -42,7 +42,7 @@ def overlap_matches(rows, references):
     for row in rows:
         text = key(row["requirement_text"])
         if text in reference_keys:
-            reasons[row["source_line"]] = "normalized_match_with_original_dataset"
+            reasons[row["source_line"]] = "normalized_match_with_fr_nfr_dataset"
             continue
         words = text.split()
         group = set(zip(words, words[1:], words[2:]))
@@ -53,7 +53,7 @@ def overlap_matches(rows, references):
                 continue
             similarity = difflib.SequenceMatcher(None, text, key(references[n]["requirement_text"]), autojunk=False).ratio()
             if jaccard >= 0.70 or similarity >= 0.80:
-                reasons[row["source_line"]] = "near_match_with_original_dataset"
+                reasons[row["source_line"]] = "near_match_with_fr_nfr_dataset"
                 break
     return reasons
 
@@ -84,16 +84,16 @@ def prepare():
     # Replay the archived screening decisions and verify each against raw text.
     # The initial top-ten search did not specify how equal shortlist counts were
     # ordered. Replaying its verified pairs preserves the already fixed sample.
-    original = read_csv(recorded_path(PREVIOUS / "inputs/original_prepared.csv"))
-    original_keys = {key(row["requirement_text"]) for row in original}
-    original_by_id = {row["source_row"]: row for row in original}
+    fr_nfr = read_csv(recorded_path(PREVIOUS / "inputs/fr_nfr_prepared.csv"))
+    fr_nfr_keys = {key(row["requirement_text"]) for row in fr_nfr}
+    fr_nfr_by_id = {row["source_row"]: row for row in fr_nfr}
     raw_by_line = {str(row["source_line"]): row for row in raw}
-    reasons = {row["source_line"]: "normalized_match_with_original_dataset" for row in raw if key(row["requirement_text"]) in original_keys}
+    reasons = {row["source_line"]: "normalized_match_with_fr_nfr_dataset" for row in raw if key(row["requirement_text"]) in fr_nfr_keys}
     for pair in read_csv(BASE / "prepared/Promise_plus_near_matches.csv"):
         row = raw_by_line[pair["source_line"]]
-        reference = original_by_id[pair["original_source_row"]]
+        reference = fr_nfr_by_id[pair["fr_nfr_source_row"]]
         assert row["requirement_text"] == pair["requirement_text"]
-        assert reference["requirement_text"] == pair["original_text"]
+        assert reference["requirement_text"] == pair["fr_nfr_text"]
         words_a, words_b = key(row["requirement_text"]).split(), key(reference["requirement_text"]).split()
         grams_a = set(zip(words_a, words_a[1:], words_a[2:]))
         grams_b = set(zip(words_b, words_b[1:], words_b[2:]))
@@ -101,7 +101,7 @@ def prepare():
         similarity = difflib.SequenceMatcher(None, key(row["requirement_text"]), key(reference["requirement_text"]), autojunk=False).ratio()
         assert jaccard >= 0.30 and (similarity >= 0.80 or jaccard >= 0.70)
         assert row["source_line"] not in reasons
-        reasons[row["source_line"]] = "near_match_with_original_dataset"
+        reasons[row["source_line"]] = "near_match_with_fr_nfr_dataset"
     overlap_projects = {r["project_id"] for r in raw if r["source_line"] in reasons}
     groups = defaultdict(list)
     for row in raw:
@@ -117,7 +117,7 @@ def prepare():
             elif not text:
                 reason = "empty_text"
             elif row["project_id"] in overlap_projects:
-                reason = "project_has_observed_overlap_with_original"
+                reason = "project_has_observed_overlap_with_fr_nfr"
             elif text in conflicts:
                 reason = "conflicting_binary_label_group"
             elif text in seen:

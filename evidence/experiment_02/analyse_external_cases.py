@@ -1,10 +1,12 @@
 """Select 40 cases and calculate diagnostics without fitting or relabelling."""
 
+import argparse
 import csv
 import difflib
 import hashlib
 import json
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
@@ -15,7 +17,6 @@ from run_experiment import match_key
 
 BASE = Path(__file__).resolve().parent
 RESULTS = BASE / "results"
-REVIEW = BASE / "review"
 SELECTION_ID = "2026-10-22-secreq-review-v1"
 
 
@@ -37,10 +38,16 @@ def sha256(path):
 
 
 def main():
-    REVIEW.mkdir(exist_ok=True)
-    notes = json.loads((REVIEW / "case_notes.json").read_text(encoding="utf-8"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", default="review_repeat", help="New review folder inside experiment_02.")
+    args = parser.parse_args()
+    output = (BASE / args.output).resolve()
+    if not output.is_relative_to(BASE) or output == BASE or output.exists():
+        raise ValueError("Choose a new review folder inside experiment_02.")
+    notes = json.loads((BASE / "review/case_notes.json").read_text(encoding="utf-8"))
+    output.mkdir(parents=True)
     external = [row for row in read_csv(RESULTS / "predictions_secreq_combined.csv") if row["model"] == "linear_svm"]
-    original = [row for row in read_csv(RESULTS / "predictions_original_test.csv") if row["model"] == "linear_svm"]
+    fr_nfr = [row for row in read_csv(RESULTS / "predictions_fr_nfr_test.csv") if row["model"] == "linear_svm"]
     groups = defaultdict(list)
     for row in external:
         groups[row["source_project"], row["reference_label"], row["matches_reference"]].append(row)
@@ -65,7 +72,7 @@ def main():
     feature_names = vectorizer.get_feature_names_out()
     all_diagnostics = []
     unknown_counts, unknown_record_counts = defaultdict(Counter), defaultdict(Counter)
-    for dataset, rows in [("original_test", original), ("secreq_combined", external)]:
+    for dataset, rows in [("fr_nfr_test", fr_nfr), ("secreq_combined", external)]:
         matrix = vectorizer.transform([row["requirement_text"] for row in rows])
         for i, row in enumerate(rows):
             tokens = analyse_tokens(row["requirement_text"])
@@ -85,10 +92,10 @@ def main():
             for name in diagnostic_groups:
                 unknown_counts[name].update(missing)
                 unknown_record_counts[name].update(set(missing))
-    write_csv(REVIEW / "vocabulary_records.csv", all_diagnostics)
+    write_csv(output / "vocabulary_records.csv", all_diagnostics)
 
     diagnostic_sets = {
-        "original_test": [row for row in all_diagnostics if row["dataset"] == "original_test"],
+        "fr_nfr_test": [row for row in all_diagnostics if row["dataset"] == "fr_nfr_test"],
         "secreq_combined": [row for row in all_diagnostics if row["dataset"] == "secreq_combined"],
         **{f"secreq_{project}": [row for row in all_diagnostics if row["source_project"] == project] for project in ["CPN", "ePurse"]},
     }
@@ -104,9 +111,9 @@ def main():
             "zero_feature_records": sum(row["nonzero_tfidf_features"] == 0 for row in rows),
             "encoding_artifact_marker_records": sum(row["encoding_artifact_marker"] for row in rows),
         })
-    write_csv(REVIEW / "vocabulary_summary.csv", vocabulary_summary)
+    write_csv(output / "vocabulary_summary.csv", vocabulary_summary)
     missing_terms = [{"dataset": name, "term": term, "token_occurrences": count, "records_with_term": unknown_record_counts[name][term]} for name in diagnostic_sets for term, count in unknown_counts[name].most_common(20)]
-    write_csv(REVIEW / "frequent_unseen_terms.csv", missing_terms)
+    write_csv(output / "frequent_unseen_terms.csv", missing_terms)
 
     close_pairs = []
     prepared_by_id = {row["workbook_row"]: row for row in read_csv(RESULTS / "SecReq_FR_NFR_prepared.csv")}
@@ -131,7 +138,7 @@ def main():
                     "first_text": first["requirement_text"], "second_text": second["requirement_text"],
                     "first_prediction": first["predicted_label"], "second_prediction": second["predicted_label"],
                 })
-    write_csv(REVIEW / "near_conflicting_pairs.csv", close_pairs, ["first_workbook_row", "second_workbook_row", "first_reference_label", "second_reference_label", "first_specific_type", "second_specific_type", "normalized_sequence_similarity", "first_text", "second_text", "first_prediction", "second_prediction"])
+    write_csv(output / "near_conflicting_pairs.csv", close_pairs, ["first_workbook_row", "second_workbook_row", "first_reference_label", "second_reference_label", "first_specific_type", "second_specific_type", "normalized_sequence_similarity", "first_text", "second_text", "first_prediction", "second_prediction"])
 
     reviewed = []
     diagnostic_lookup = {row["workbook_row"]: row for row in all_diagnostics if row["dataset"] == "secreq_combined"}
@@ -158,9 +165,9 @@ def main():
             "largest_FR_contributions": json.dumps(negative, ensure_ascii=False),
             "review_status": "Provisional interpretation; not independently adjudicated",
         })
-    write_csv(REVIEW / "case_review.csv", reviewed)
+    write_csv(output / "case_review.csv", reviewed)
     summary = {
-        "date": "2026-10-22", "selection_id": SELECTION_ID,
+        "date": datetime.now(timezone.utc).date().isoformat(), "selection_id": SELECTION_ID,
         "sample_records": len(reviewed), "strata": selection_groups,
         "selection_method": "Select five records by SHA-256 rank within each project x published label x SVM-match-status stratum. Twenty match and twenty disagree by design.",
         "sampling_limitation": "Outcome-stratified post-hoc diagnostic sample. Interpretation counts are not estimates of external error prevalence, dataset label-error rates or corrected accuracy.",
@@ -172,15 +179,15 @@ def main():
         "vocabulary_diagnostics": vocabulary_summary,
         "coefficient_reconstruction_max_error": float(np.max(np.abs(np.asarray(reconstructed) - margins))),
         "score_note": "The signed linear-SVM score is not a calibrated probability. Term contributions explain the fitted linear score, not the causal reason for generalisation failure.",
-        "inputs_sha256": {"predictions_external": sha256(RESULTS / "predictions_secreq_combined.csv"), "predictions_original": sha256(RESULTS / "predictions_original_test.csv"), "svm_model": sha256(model_path)},
+        "inputs_sha256": {"predictions_external": sha256(RESULTS / "predictions_secreq_combined.csv"), "predictions_fr_nfr": sha256(RESULTS / "predictions_fr_nfr_test.csv"), "svm_model": sha256(model_path)},
         "reference_sources": {
-            "report_definition": "50% report, Sections 1 and 1.1, printed pages 7-8",
+            "report_definition": "Thesis, Section 1.1",
             "dataset": "https://doi.org/10.5281/zenodo.15082900",
             "linear_score_method": "https://scikit-learn.org/stable/modules/generated/sklearn.svm.LinearSVC.html",
         },
         "no_training_or_relabelling": True,
     }
-    (REVIEW / "review_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (output / "review_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
 

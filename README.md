@@ -1,8 +1,6 @@
 # Software requirements classifier
 
-The application predicts Functional or Non-functional for one English software requirement at a time. It runs locally using the baseline TF-IDF and linear SVM model. The additional experiments compare other settings and models. They do not replace the default application.
-
-FR_NFR training and FR_NFR test refer to the prepared training and test subsets of the FR_NFR dataset.
+The application predicts Functional or Non-functional for one English software requirement at a time. It runs locally using the Tuned SVM selected in Experiment 3. The model uses TF-IDF word unigrams and bigrams and a linear SVM with balanced class weights.
 
 ## Run on Windows
 
@@ -12,21 +10,25 @@ FR_NFR training and FR_NFR test refer to the prepared training and test subsets 
 4. Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) if the browser does not open automatically.
 5. Keep the command window open. Press Ctrl+C in it to stop the application.
 
-Predictions may be incorrect and should be reviewed.
+The application is intended to assist with reviewing requirements. Predictions may be incorrect and should be reviewed.
 
 ## Files and experiments
 
 | Location | Contents |
 | --- | --- |
-| `app.py`, `index.html`, `classifier.joblib` | Server, interface and default saved model |
-| `evidence/original/`, `evidence/prepared/` | Original FR_NFR dataset, prepared data and exclusions |
+| `app.py`, `index.html` | Server and interface |
+| `classifier.joblib` | Baseline SVM used in the experiments |
+| `evidence/experiment_03/results/models/selected_candidate.joblib` | Tuned SVM used by the application |
+| `evidence/fr_nfr/`, `evidence/prepared/` | Raw FR_NFR dataset, prepared data and exclusions |
 | `evidence/experiment_01/` | FR_NFR split, predictions and baseline results |
 | `evidence/experiment_02/` | Three-classifier comparison, SecReq preparation, case review and application checks |
 | `evidence/experiment_03/` | TF-IDF and SVM tuning |
 | `evidence/experiment_04/` | Frozen encoder, PROMISE+ preparation and broader training |
 | `evidence/experiment_05/` | Fine-tuning, validation records, candidate models and launcher |
+| `evidence/experiment_06/` | Five-seed comparison and paired accuracy check |
+| `evidence/application_verification_tuned_svm.json` | Verification of the final Tuned SVM application |
 
-The root `classifier.joblib` file is the baseline model. The FR_NFR data, split and cross-validation membership are shared between experiments rather than stored as repeated copies. Model settings and source hashes are kept in the recorded protocols. `evidence/check_files.py` resolves old file paths in those records to their current locations.
+The experiments share the prepared FR_NFR records, train/test split and validation folds. The protocols record model settings and file hashes. `evidence/check_files.py` maps earlier file paths to their current locations.
 
 ## Check saved results
 
@@ -35,10 +37,13 @@ Run these commands from the project folder after starting `RUN.cmd` once to inst
 ```text
 .venv\Scripts\python.exe evidence\check_files.py
 .venv\Scripts\python.exe verify_app.py
-.venv\Scripts\python.exe evidence\experiment_02\verify_application_75.py
+.venv\Scripts\python.exe evidence\experiment_02\verify_application.py
 .venv\Scripts\python.exe evidence\experiment_02\verify_experiment.py
 .venv\Scripts\python.exe evidence\experiment_03\verify_tuning.py
+.venv\Scripts\python.exe -B evidence\experiment_06\run_seed_check.py --check-only
 ```
+
+The Experiment 6 check validates the training split, seeds and model settings without training or writing results. The saved reports record the dates and file counts from their own runs.
 
 For experiments 4 and 5, install the additional packages in a separate environment:
 
@@ -54,7 +59,7 @@ py -3.12 -m venv .experiment_env
 
 The download scripts obtain the specified public base-model versions and check their hashes. The trained candidate weights are already stored in `evidence/experiment_05/results/models/`.
 
-The saved verification JSON files record the earlier checks. Running verification again prints a fresh report and preserves an existing verification file.
+The application check in `evidence/experiment_02/verify_application.py` tests all eight requirements against the model loaded by the current app. It prints the results. Pass `--output` followed by a new JSON path to save a report. The [final app verification](evidence/application_verification_tuned_svm.json) records the Tuned SVM checks. The earlier checks document the Baseline SVM prototype.
 
 ## Repeat training
 
@@ -78,10 +83,37 @@ To verify a repeat run of experiments 2–5, add `--results results_repeat` to t
 To demonstrate a saved fine-tuned candidate using the existing interface:
 
 ```text
-.experiment_env\Scripts\python.exe evidence\experiment_05\run_candidate_app.py --condition original_only
+.experiment_env\Scripts\python.exe evidence\experiment_05\run_candidate_app.py --condition fr_nfr_only
 ```
 
 Use `--condition augmented` for the broader-training candidate. Both candidates use port 8001 by default and do not change `RUN.cmd` or the root model.
+
+## Repeat the SecReq case review
+
+Run the following command to review the saved Experiment 2 predictions without changing the archived review.
+
+```text
+.venv\Scripts\python.exe evidence\experiment_02\analyse_external_cases.py
+```
+
+The output goes to `review_repeat` inside Experiment 2. For another run, choose a new folder with `--output review_repeat_2`. New experiment and review reports use the current UTC date. The original selection identifier stays fixed so the same 40 requirements are selected.
+
+## Experiment 6 tables and figures
+
+Run these commands from the project folder after setting up the application environment. Matplotlib is only needed to generate the figures.
+
+```text
+.venv\Scripts\python.exe -m pip install -r evidence\experiment_06\requirements_figures.txt
+.venv\Scripts\python.exe -B evidence\experiment_06\make_thesis_evidence.py --output results_repeat_figures
+```
+
+The script reads saved results, prints the tables and saves three CSV files and two figures in PNG and SVG formats under `evidence/experiment_06/results_repeat_figures/`. Use a new output folder for each run.
+
+To repeat the five-seed validation, run the following command. To plot the new scores, add `--results results_repeat` and choose a different `--output` folder when running the figure script.
+
+```text
+.venv\Scripts\python.exe -B evidence\experiment_06\run_seed_check.py --output results_repeat
+```
 
 ## Data and sources
 
@@ -97,6 +129,8 @@ The base model uses the Apache 2.0 licence. Its licence and derivation notice ar
 
 ## Evaluation notes
 
-The FR_NFR dataset has 5,936 prepared requirements, split into 4,748 training and 1,188 test records. SecReq contains 253 selected requirements. PROMISE+ supplies 1,496 additional training requirements and 802 requirements from reserved projects. Scores measure agreement with supplied labels, not independently verified correctness. SecReq is security-focused; cross-source performance remains limited. The case review is provisional and is not a replacement gold-labelled dataset.
+Scores measure agreement with the supplied labels. The SecReq sample focuses on security, and the case review leaves the labels unchanged. Earlier test results were known, so later comparisons are exploratory.
 
-PROMISE+ preparation replays the recorded, individually verified near-match pairs. The original top-ten candidate shortlist did not specify equal-count ordering; the reproducer retains the fixed exclusions instead of changing the evaluation sample. Overlap screening does not establish complete underlying project independence. Broader-training models have seen other PROMISE+ projects. Later experiments were exploratory because earlier test outcomes were known. No human-usability, concurrent-load or measured time-saving claim is made.
+PROMISE+ preparation uses the recorded near-match pairs to reproduce the same exclusions. The initial top-ten shortlist had no tie-breaking rule. Overlap screening cannot guarantee that all sources contain independent projects. The broader models trained on separate PROMISE+ projects.
+
+Application checks cover local behaviour. Usability, concurrent use and time savings were outside their scope.

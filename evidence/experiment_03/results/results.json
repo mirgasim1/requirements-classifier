@@ -11,8 +11,8 @@
     "class_weight": "balanced"
   },
   "models": {
-    "original_app_svm": {
-      "original_test": {
+    "baseline_svm": {
+      "fr_nfr_test": {
         "accuracy": 0.8796296296296297,
         "macro_precision": 0.8760814880069134,
         "macro_recall": 0.8528092006033183,
@@ -126,7 +126,7 @@
       }
     },
     "word_pairs_balanced": {
-      "original_test": {
+      "fr_nfr_test": {
         "accuracy": 0.8998316498316499,
         "macro_precision": 0.8901491506304126,
         "macro_recall": 0.8868966817496229,
@@ -241,7 +241,7 @@
     }
   },
   "training_records": 4748,
-  "original_test_records": 1188,
+  "fr_nfr_test_records": 1188,
   "external_records": 253,
   "versions": {
     "python": "3.12.10",
@@ -249,7 +249,7 @@
     "numpy": "2.5.3",
     "joblib": "1.6.0"
   },
-  "protocol_sha256": "9c658ecef0d58aeaeedacf536d465f36774bbbe8aeff61b8093362c3bb80a85c",
+  "protocol_sha256": "f7643ca0d6924c7403f9e49f5e96cb6dfeaad12b4b2c58278d3c39c7e2bd449b",
   "app_model_replaced": false,
   "qualification": "Exploratory follow-up. Existing test results and case review were known before this search. Retained labels and data are unchanged. The external set is not used to rank configurations. No new independent test set was introduced.",
   "confusion_matrix_order": [

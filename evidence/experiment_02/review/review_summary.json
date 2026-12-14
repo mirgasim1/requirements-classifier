@@ -111,7 +111,7 @@
   "selection_method": "Select five records by SHA-256 rank within each project x published label x SVM-match-status stratum. Twenty match and twenty disagree by design.",
   "sampling_limitation": "Outcome-stratified post-hoc diagnostic sample. Interpretation counts are not estimates of external error prevalence, dataset label-error rates or corrected accuracy.",
   "review_status": "Provisional interpretive case analysis; independent human adjudication has not been performed.",
-  "definition_basis": "Sections 1 and 1.1 of the approved 50% report distinguish required software behaviour from quality attributes and constraints. Security mechanisms and business rules can make this boundary ambiguous. The notes do not establish replacement gold labels.",
+  "definition_basis": "Section 1.1 of the thesis distinguishes required software behaviour from quality attributes and constraints. Security mechanisms and business rules can make this boundary ambiguous. The notes do not establish replacement gold labels.",
   "interpretation_counts": {
     "security_quality_constraint": 3,
     "security_mechanism_boundary": 12,
@@ -130,7 +130,7 @@
   "near_conflicting_pairs_at_0_90": 1,
   "vocabulary_diagnostics": [
     {
-      "dataset": "original_test",
+      "dataset": "fr_nfr_test",
       "records": 1188,
       "training_vocabulary_terms": 4969,
       "total_tokens": 17069,
@@ -182,11 +182,11 @@
   "score_note": "The signed linear-SVM score is not a calibrated probability. Term contributions explain the fitted linear score, not the causal reason for generalisation failure.",
   "inputs_sha256": {
     "predictions_external": "66bf99ede888efced47a003fb8d5f30adf8baa3c622f191acd3ff3354effc4ae",
-    "predictions_original": "ca2922f8af8acb50613448daeef9a794785a2fc9f811c887705d8eb1353b9903",
+    "predictions_fr_nfr": "ca2922f8af8acb50613448daeef9a794785a2fc9f811c887705d8eb1353b9903",
     "svm_model": "5cf605a06e6084aaf970c310941b80d74f59d2002ae79aec9a3854012a9ef3bc"
   },
   "reference_sources": {
-    "report_definition": "50% report, Sections 1 and 1.1, printed pages 7-8",
+    "report_definition": "Thesis, Section 1.1",
     "dataset": "https://doi.org/10.5281/zenodo.15082900",
     "linear_score_method": "https://scikit-learn.org/stable/modules/generated/sklearn.svm.LinearSVC.html"
   },

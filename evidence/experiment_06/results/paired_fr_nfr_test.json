@@ -1,0 +1,80 @@
+{
+  "dataset": "fr_nfr_test",
+  "records": 1188,
+  "both_correct": 1027,
+  "only_baseline_correct": 18,
+  "only_tuned_correct": 42,
+  "both_incorrect": 101,
+  "accuracy_difference": 0.020202020202020204,
+  "exact_two_sided_mcnemar_p": 0.002670436282807066,
+  "class_change_counts": {
+    "FR": {
+      "baseline_correct": 732,
+      "tuned_correct": 724,
+      "reference_count": 780
+    },
+    "NFR": {
+      "baseline_correct": 313,
+      "tuned_correct": 345,
+      "reference_count": 408
+    }
+  },
+  "metrics": {
+    "baseline_svm": {
+      "accuracy": 0.8796296296296297,
+      "macro_precision": 0.8760814880069134,
+      "macro_recall": 0.8528092006033183,
+      "macro_f1": 0.8625292628236512,
+      "FR": {
+        "precision": 0.8851269649334945,
+        "recall": 0.9384615384615385,
+        "f1-score": 0.911014312383323,
+        "support": 780.0
+      },
+      "NFR": {
+        "precision": 0.8670360110803325,
+        "recall": 0.7671568627450981,
+        "f1-score": 0.8140442132639792,
+        "support": 408.0
+      },
+      "confusion_matrix": [
+        [
+          732,
+          48
+        ],
+        [
+          95,
+          313
+        ]
+      ]
+    },
+    "tuned_svm": {
+      "accuracy": 0.8998316498316499,
+      "macro_precision": 0.8901491506304126,
+      "macro_recall": 0.8868966817496229,
+      "macro_f1": 0.888481765839475,
+      "FR": {
+        "precision": 0.9199491740787802,
+        "recall": 0.9282051282051282,
+        "f1-score": 0.9240587109125717,
+        "support": 780.0
+      },
+      "NFR": {
+        "precision": 0.8603491271820449,
+        "recall": 0.8455882352941176,
+        "f1-score": 0.8529048207663782,
+        "support": 408.0
+      },
+      "confusion_matrix": [
+        [
+          724,
+          56
+        ],
+        [
+          63,
+          345
+        ]
+      ]
+    }
+  }
+}

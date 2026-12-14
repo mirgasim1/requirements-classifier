@@ -1,5 +1,5 @@
 {
-  "original_only": {
+  "fr_nfr_only": {
     "status": "passed",
     "checks": [
       "one statement field and classify button present",
@@ -19,5 +19,5 @@
     ],
     "scope": "Local HTTP and returned HTML; no usability or concurrent-load claim. Output categories are compared with the saved model, not independently relabelled gold examples."
   },
-  "original_application_files_unchanged": true
+  "baseline_application_files_unchanged": true
 }

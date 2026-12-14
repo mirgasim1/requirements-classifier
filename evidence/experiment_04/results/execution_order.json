@@ -4,7 +4,7 @@
     "completed_at_utc": "2026-10-22T12:43:13.096144+00:00"
   },
   {
-    "stage": "Original training vectors encoded with fixed public model",
+    "stage": "FR_NFR training vectors encoded with fixed public model",
     "completed_at_utc": "2026-10-22T12:43:34.730591+00:00"
   },
   {
@@ -36,11 +36,11 @@
     "completed_at_utc": "2026-10-22T12:43:43.847755+00:00"
   },
   {
-    "stage": "All original-only and augmented candidates fitted before test evaluation",
+    "stage": "All FR_NFR-only and augmented candidates fitted before test evaluation",
     "completed_at_utc": "2026-10-22T12:44:03.022681+00:00"
   },
   {
-    "stage": "Fixed test predictions recorded for all five models: original_test",
+    "stage": "Fixed test predictions recorded for all five models: fr_nfr_test",
     "completed_at_utc": "2026-10-22T12:44:07.653188+00:00"
   },
   {

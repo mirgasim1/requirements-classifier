@@ -134,11 +134,11 @@ def main():
         print(stage, flush=True)
 
     event("Pinned inputs and pretrained weights checked before training")
-    original = read_csv(recorded_path(PREVIOUS / "inputs/original_prepared.csv"))
-    by_id = {row["source_row"]: {**row, "source_id": "original:" + row["source_row"]} for row in original}
-    membership = read_csv(recorded_path(PREVIOUS / "inputs/original_split_membership.csv"))
+    fr_nfr = read_csv(recorded_path(PREVIOUS / "inputs/fr_nfr_prepared.csv"))
+    by_id = {row["source_row"]: {**row, "source_id": "fr_nfr:" + row["source_row"]} for row in fr_nfr}
+    membership = read_csv(recorded_path(PREVIOUS / "inputs/fr_nfr_split_membership.csv"))
     train = [by_id[row["source_row"]] for row in membership if row["subset"] == "train"]
-    original_test = [by_id[row["source_row"]] for row in membership if row["subset"] == "test"]
+    fr_nfr_test = [by_id[row["source_row"]] for row in membership if row["subset"] == "test"]
     fitting, validation = train_test_split(train, test_size=0.20, stratify=[r["label"] for r in train], random_state=42)
     partition = [{**r, "source_id": "promise_plus:" + r["source_line"]} for r in read_csv(FOUR / "prepared/Promise_plus_partition.csv")]
     auxiliary = [r for r in partition if r["subset"] == "additional_training"]
@@ -148,7 +148,7 @@ def main():
     auxiliary_fit = [r for r in auxiliary if r["project_id"] not in auxiliary_validation_projects]
     auxiliary_validation = [r for r in auxiliary if r["project_id"] in auxiliary_validation_projects]
     conditions = {
-        "original_only": {"fitting": fitting, "validation": validation, "refit": train},
+        "fr_nfr_only": {"fitting": fitting, "validation": validation, "refit": train},
         "augmented": {"fitting": fitting + auxiliary_fit, "validation": validation + auxiliary_validation, "refit": train + auxiliary},
     }
     split_rows = [{"condition": name, "subset": subset, "source_id": r["source_id"], "project_id": r.get("project_id", ""), "label": r["label"]} for name, subsets in conditions.items() for subset, rows in subsets.items() for r in rows]
@@ -171,7 +171,7 @@ def main():
         del model
         event(f"Final model saved without using test results: {name}")
     datasets = {
-        "original_test": original_test,
+        "fr_nfr_test": fr_nfr_test,
         "secreq": [{**r, "source_id": "secreq:" + r["workbook_row"]} for r in read_csv(PREVIOUS / "results/SecReq_FR_NFR_prepared.csv")],
         "promise_plus_heldout_projects": [r for r in partition if r["subset"] == "external_test"],
     }
@@ -188,7 +188,7 @@ def main():
             results[name][dataset] = scores
             comparison.append({"model": name, "dataset": dataset, "records": len(rows), **{field: scores[field] for field in ["accuracy", "macro_precision", "macro_recall", "macro_f1"]}, "FR_recall": scores["FR"]["recall"], "NFR_recall": scores["NFR"]["recall"]})
             predictions.extend({"model": name, "dataset": dataset, "source_id": row["source_id"], "project_id": row.get("project_id", row.get("source_project", "")), "requirement_text": row["requirement_text"], "reference_label": row["label"], "predicted_label": str(label), "logit_FR": float(score[0]), "logit_NFR": float(score[1]), "matches_reference": int(row["label"] == label)} for row, label, score in zip(rows, labels, logits))
-            if dataset != "original_test":
+            if dataset != "fr_nfr_test":
                 for project in sorted({r.get("project_id", r.get("source_project")) for r in rows}):
                     indices = [i for i, r in enumerate(rows) if r.get("project_id", r.get("source_project")) == project]
                     score = metrics([rows[i]["label"] for i in indices], labels[indices])
@@ -206,7 +206,7 @@ def main():
         "app_model_replaced": False, "qualification": "Exploratory fine-tuning after prior outcomes were inspected. Test records and labels unchanged. Epoch selection uses validation only. Augmented training includes other PROMISE+ projects, so that condition is not an unseen-source test.",
     })
     check_files()
-    event("Both training conditions completed; original application and evidence preserved")
+    event("Both training conditions completed; baseline application and evidence preserved")
     print(json.dumps(comparison, indent=2), flush=True)
 
 

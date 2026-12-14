@@ -5,3 +5,21 @@ __pycache__/
 evidence/experiment_04/model_assets/
 evidence/experiment_05/model_assets/
 evidence/experiment_*/results_repeat*/
+evidence/experiment_02/review_repeat*/
+
+# Local caches, temporary files and shortcuts
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.log
+*~
+~$*
+*.lnk
+*.url
+Thumbs.db
+Desktop.ini
+.DS_Store

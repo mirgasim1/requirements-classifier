@@ -1,0 +1,6 @@
+{
+  "2736": "Capturing and managing files describes a system capability. The qualifier “where appropriate” is vague and does not specify a quality level. The reference FR label is consistent with the wording.",
+  "2913": "Removing harmful content and notifying authorities describe actions. The word “immediately” also states a timing constraint. Both readings are plausible.",
+  "2931": "Showing available chat sessions describes an interface feature. The usability category may reflect the wider interface context, while this statement gives no explicit quality criterion.",
+  "3148": "Maintaining records describes an operation, while configurable and indefinite retention periods constrain it. Both aspects are present in one requirement."
+}

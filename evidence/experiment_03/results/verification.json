@@ -4,7 +4,7 @@
   "saved_test_predictions_recomputed": 2882,
   "metric_groups_recomputed": 8,
   "protected_existing_files_unchanged": 67,
-  "original_and_external_data_unchanged": true,
+  "fr_nfr_and_external_data_unchanged": true,
   "app_model_replaced": false,
   "training_only_selected_candidate": "word_pairs_balanced",
   "cv_means_recomputed": {
@@ -24,17 +24,17 @@
     1.4573357888275016
   ],
   "paired_match_changes": {
-    "original_test": {
-      "original_1_candidate_1": 1027,
-      "original_0_candidate_0": 101,
-      "original_0_candidate_1": 42,
-      "original_1_candidate_0": 18
+    "fr_nfr_test": {
+      "baseline_1_candidate_1": 1027,
+      "baseline_0_candidate_0": 101,
+      "baseline_0_candidate_1": 42,
+      "baseline_1_candidate_0": 18
     },
     "secreq_combined": {
-      "original_1_candidate_0": 17,
-      "original_1_candidate_1": 91,
-      "original_0_candidate_1": 23,
-      "original_0_candidate_0": 122
+      "baseline_1_candidate_0": 17,
+      "baseline_1_candidate_1": 91,
+      "baseline_0_candidate_1": 23,
+      "baseline_0_candidate_0": 122
     }
   },
   "local_candidate_integration_checks": [

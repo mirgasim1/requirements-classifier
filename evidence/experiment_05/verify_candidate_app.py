@@ -35,7 +35,7 @@ def main():
     protected = {name: digest(PROJECT / name) for name in ["app.py", "index.html", "classifier.joblib", "requirements.txt", "RUN.cmd"]}
     torch.set_num_threads(4)
     report = {}
-    for condition in ["original_only", "augmented"]:
+    for condition in ["fr_nfr_only", "augmented"]:
         predictor = CandidatePredictor(args.model_dir, output / "models" / f"{condition}.safetensors")
         calls = []
 
@@ -96,7 +96,7 @@ def main():
         report[condition] = {"status": "passed", "checks": checks, "scope": "Local HTTP and returned HTML; no usability or concurrent-load claim. Output categories are compared with the saved model, not independently relabelled gold examples."}
         print("Candidate interface verified:", condition, flush=True)
     assert all(digest(PROJECT / name) == expected for name, expected in protected.items())
-    report["original_application_files_unchanged"] = True
+    report["baseline_application_files_unchanged"] = True
     if not target.exists():
         target.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2), flush=True)

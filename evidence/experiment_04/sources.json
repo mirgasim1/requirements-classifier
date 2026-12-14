@@ -65,7 +65,7 @@
     "technical_report": "https://arxiv.org/abs/2405.05374"
   },
   "other_candidates": {
-    "hierarchical_2026_release": "Not selected as a binary external benchmark: mixes the original corpus and has multi-label hierarchical annotations. Its separately supplied PROMISE_exp input was audited without scoring, but the original 2024 PROMISE+ release with explicit licence was preferred.",
+    "hierarchical_2026_release": "Not selected as a binary external benchmark: mixes the FR_NFR corpus and has multi-label hierarchical annotations. Its separately supplied PROMISE_exp input was audited without scoring, but the original 2024 PROMISE+ release with explicit licence was preferred.",
     "dataset_search_archive": "The 2026 ZIP is retained outside the active project as a research source, not a new 100%-independent test set."
   }
 }

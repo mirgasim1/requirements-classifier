@@ -6,11 +6,11 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent
 ALIASES = {
-    "evidence/experiment_02/inputs/original_prepared.csv": "evidence/prepared/FR_NFR_prepared.csv",
-    "evidence/experiment_02/inputs/original_results.json": "evidence/experiment_01/results.json",
-    "evidence/experiment_02/inputs/original_saved_classifier.joblib": "classifier.joblib",
-    "evidence/experiment_02/inputs/original_split_membership.csv": "evidence/experiment_01/split_membership.csv",
-    "evidence/experiment_02/inputs/original_test_predictions.csv": "evidence/experiment_01/test_predictions.csv",
+    "evidence/experiment_02/inputs/fr_nfr_prepared.csv": "evidence/prepared/FR_NFR_prepared.csv",
+    "evidence/experiment_02/inputs/fr_nfr_results.json": "evidence/experiment_01/results.json",
+    "evidence/experiment_02/inputs/fr_nfr_saved_classifier.joblib": "classifier.joblib",
+    "evidence/experiment_02/inputs/fr_nfr_split_membership.csv": "evidence/experiment_01/split_membership.csv",
+    "evidence/experiment_02/inputs/fr_nfr_test_predictions.csv": "evidence/experiment_01/test_predictions.csv",
     "evidence/experiment_01/classifier.joblib": "classifier.joblib",
     "evidence/experiment_03/results/cv_fold_membership.csv": "evidence/experiment_02/results/cv_fold_membership.csv",
 }
